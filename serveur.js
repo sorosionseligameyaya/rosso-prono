@@ -708,4 +708,3 @@ async function demarrer() {
 }
 
 demarrer();
-    }
