@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -574,4 +575,59 @@ async function chargerCouponAuto() {
 
   try {
     const response = await fetch('/api/pronostics-auto');
-    const data = await response.json(
+    const data = await response.json    const data = await response.json();
+
+    if (!response.ok || !data.succes) {
+      throw new Error(data.message || 'Impossible de charger le coupon.');
+    }
+
+    const selections = data.coupon?.selections || [];
+
+    if (selections.length === 0) {
+      zone.innerHTML = `
+        <div class="panel">
+          <h3>Aucun coupon disponible</h3>
+          <p>Aucune sélection ne satisfait actuellement notre seuil statistique.</p>
+        </div>
+      `;
+      return;
+    }
+
+    zone.innerHTML = `
+      <div class="panel">
+        <h3>🎯 COUPON AUTOMATIQUE</h3>
+        <p>${selections.length} sélection(s)</p>
+
+        ${selections.map((p, index) => `
+          <div class="match-card">
+            <strong>${index + 1}. ${echapper(p.match || 'Match')}</strong>
+            <p>${echapper(p.competition || '')}</p>
+            <p>Pronostic : <strong>${echapper(p.selection || '')}</strong></p>
+            <p>Probabilité estimée : <strong>${Number(p.probabilite).toFixed(1)} %</strong></p>
+            <p>Score indicatif : ${echapper(p.score_indicatif || 'Non disponible')}</p>
+          </div>
+        `).join('')}
+
+        <p class="warning">
+          ${echapper(data.coupon?.avertissement || data.avertissement || 'Pronostics statistiques sans garantie de gain.')}
+        </p>
+      </div>
+    `;
+
+  } catch (error) {
+    zone.innerHTML = `
+      <div class="panel">
+        <h3>Erreur de chargement</h3>
+        <p>${echapper(error.message)}</p>
+        <button onclick="chargerCouponAuto()">Réessayer</button>
+      </div>
+    `;
+  }
+}
+
+// Chargement initial des matchs
+chargerMatchs();
+</script>
+
+</body>
+</html>
