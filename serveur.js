@@ -1,4 +1,3 @@
-
 'use strict';
 
 const express = require('express');
@@ -136,7 +135,6 @@ async function obtenirMatchs() {
   }, 5 * 60 * 1000);
 }
 
-// Moyenne pondérée : les rencontres récentes comptent davantage.
 function moyennePonderee(values) {
   if (!values.length) return 0;
 
@@ -227,7 +225,6 @@ async function obtenirForme(teamId) {
 function melanger(speciale, generale) {
   if (speciale == null) return generale;
 
-  // Réduit l'effet des petits échantillons domicile/extérieur.
   const poids = Math.min(0.65, speciale.matchs / (speciale.matchs + 5));
   return speciale.valeur * poids + generale * (1 - poids);
 }
@@ -352,9 +349,7 @@ function calculerEstimation(fd, fe) {
         ? 'Avantage extérieur'
         : 'Match équilibré'
   };
-}
-
-function construireChoix(estimation) {
+  function construireChoix(estimation) {
   const m = estimation.marches;
   const p = estimation.probabilites;
 
@@ -428,9 +423,11 @@ function resultatMarche(marche, d, e) {
 
 async function actualiserHistorique(matchs) {
   for (const match of matchs) {
-    if (match.statut !== 'FINISHED' ||
-        match.score_domicile == null ||
-        match.score_exterieur == null) continue;
+    if (
+      match.statut !== 'FINISHED' ||
+      match.score_domicile == null ||
+      match.score_exterieur == null
+    ) continue;
 
     const d = match.score_domicile;
     const e = match.score_exterieur;
@@ -453,8 +450,10 @@ async function actualiserHistorique(matchs) {
       }
     } else {
       for (const item of historiqueMemoire.values()) {
-        if (Number(item.match_id) !== Number(match.id) ||
-            item.statut !== 'EN_ATTENTE') continue;
+        if (
+          Number(item.match_id) !== Number(match.id) ||
+          item.statut !== 'EN_ATTENTE'
+        ) continue;
 
         const gagne = resultatMarche(item.marche, d, e);
         item.statut = gagne ? 'GAGNE' : 'PERDU';
@@ -501,8 +500,7 @@ function reponseErreur(res, error) {
     erreur: error.message || 'Erreur serveur.'
   });
 }
-
-app.get('/', (req, res) => {
+  app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
@@ -512,13 +510,16 @@ app.get('/sante', (req, res) => {
     message: 'ROSSO PRONO V3 fonctionne.',
     version: '3.0',
     api_configuree: Boolean(TOKEN),
-    stockage_historique: pool && basePrete ? 'POSTGRESQL' : 'MEMOIRE_TEMPORAIRE'
+    stockage_historique: pool && basePrete
+      ? 'POSTGRESQL'
+      : 'MEMOIRE_TEMPORAIRE'
   });
 });
 
 app.get('/api/matchs', async (req, res) => {
   try {
     const data = await obtenirMatchs();
+
     res.json({
       succes: true,
       periode: data.periode,
@@ -531,7 +532,12 @@ app.get('/api/matchs', async (req, res) => {
 
 app.post('/api/analyse', async (req, res) => {
   try {
-    const { id_domicile, id_exterieur, domicile, exterieur } = req.body || {};
+    const {
+      id_domicile,
+      id_exterieur,
+      domicile,
+      exterieur
+    } = req.body || {};
 
     if (!id_domicile || !id_exterieur) {
       return res.status(400).json({
@@ -554,7 +560,10 @@ app.post('/api/analyse', async (req, res) => {
         domicile: domicile || 'Équipe domicile',
         exterieur: exterieur || 'Équipe extérieure'
       },
-      forme: { domicile: fd, exterieur: fe },
+      forme: {
+        domicile: fd,
+        exterieur: fe
+      },
       estimation,
       avertissement: 'Modèle statistique expérimental. Probabilités non validées par un backtest.'
     });
@@ -640,7 +649,9 @@ app.get('/api/historique', async (req, res) => {
     res.json({
       succes: true,
       version: '3.0',
-      stockage: pool && basePrete ? 'POSTGRESQL' : 'MEMOIRE_TEMPORAIRE',
+      stockage: pool && basePrete
+        ? 'POSTGRESQL'
+        : 'MEMOIRE_TEMPORAIRE',
       bilan: resumeHistorique(items),
       historique: items
     });
@@ -669,7 +680,32 @@ async function demarrer() {
 
   app.listen(PORT, () => {
     console.log(`ROSSO PRONO V3 démarré sur le port ${PORT}`);
+
+    let surveillanceEnCours = false;
+
+    const surveillerResultats = async () => {
+      if (surveillanceEnCours) return;
+
+      surveillanceEnCours = true;
+
+      try {
+        const data = await obtenirMatchs();
+        await actualiserHistorique(data.matchs);
+        console.log('Résultats et historique vérifiés.');
+      } catch (error) {
+        console.error(
+          'Surveillance des résultats :',
+          error.message
+        );
+      } finally {
+        surveillanceEnCours = false;
+      }
+    };
+
+    surveillerResultats();
+    setInterval(surveillerResultats, 10 * 60 * 1000);
   });
 }
 
 demarrer();
+    }
