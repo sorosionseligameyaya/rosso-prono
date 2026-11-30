@@ -31,6 +31,7 @@ p{line-height:1.5}
 .panel{background:#1c1c1c;border:1px solid #303030;border-radius:12px;padding:17px;margin-top:12px}
 button{background:#e32636;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
 button:active{opacity:.8}
+button:disabled{opacity:.55;cursor:not-allowed}
 .secondary{background:#292929}
 nav{position:fixed;bottom:0;left:0;right:0;background:#191919;border-top:1px solid #383838;display:flex;overflow-x:auto;padding:9px 4px;z-index:10}
 nav button{background:transparent;color:#aaa;min-width:75px;padding:9px 5px;font-size:11px}
@@ -40,7 +41,6 @@ nav button.active{color:#ff3548;background:#302024}
 .empty{text-align:center;padding:25px 12px;color:#aaa}
 .empty .symbol{font-size:30px;margin-bottom:8px}
 footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
-
 .match-card{background:#1c1c1c;border:1px solid #303030;border-radius:12px;padding:14px;margin-top:12px}
 .match-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .competition{color:#ff6876;font-size:12px;font-weight:bold}
@@ -54,9 +54,17 @@ footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
 .match-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 .loading{text-align:center;color:#aaa;padding:25px}
 .error{color:#ff6876}
+.analyse-resultat{margin-top:12px}
+.analyse-resultat .panel{margin-top:12px}
+.market-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.market{background:#292020;border:1px solid #493035;border-radius:10px;padding:12px}
+.market span{display:block;color:#aaa;font-size:12px;margin-bottom:7px}
+.market strong{font-size:21px;color:#ff6876}
+.market small{color:#aaa;font-size:11px}
 @media(min-width:650px){
 .grid{grid-template-columns:repeat(3,1fr)}
 .match-card{padding:18px}
+.market-grid{grid-template-columns:repeat(3,1fr)}
 }
 </style>
 </head>
@@ -106,7 +114,6 @@ footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
 <section id="matchs" class="page">
   <h2>⚽ Matchs</h2>
   <p class="muted">Rencontres récupérées depuis notre fournisseur de données.</p>
-
   <div class="panel">
     <p id="periode-matchs" class="muted">Chargement de la période...</p>
     <button onclick="chargerMatchs()">↻ Actualiser les matchs</button>
@@ -121,15 +128,15 @@ footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
   <p class="muted">Analyse des équipes, de la forme et des statistiques.</p>
   <div class="panel">
     <h3>Moteur d'analyse ROSSO</h3>
-    <p class="muted">Le moteur sera connecté aux données réelles des équipes avant de produire des analyses.</p>
-    <span class="status">En préparation</span>
+    <p class="muted">Les analyses sont réalisées à partir des données récentes disponibles.</p>
+    <span class="status">Moteur connecté</span>
   </div>
   <div class="panel">
     <h3>Nos critères d'analyse</h3>
     <p>• Forme des équipes</p>
     <p>• Buts marqués et encaissés</p>
-    <p>• Performances à domicile et à l'extérieur</p>
-    <p>• Confrontations directes</p>
+    <p>• Performances récentes</p>
+    <p>• Probabilités des marchés</p>
     <p>• Risques et limites des prévisions</p>
   </div>
 </section>
@@ -230,7 +237,7 @@ function ouvrir(id, bouton) {
 }
 
 function echapper(texte) {
-  return String(texte || '').replace(/[&<>"']/g, c => ({
+  return String(texte ?? '').replace(/[&<>"']/g, c => ({
     '&':'&amp;',
     '<':'&lt;',
     '>':'&gt;',
@@ -323,7 +330,8 @@ function afficherMatch(match) {
       <div class="analyse-resultat"></div>
     </div>
   `;
-            }
+}
+
 async function analyserMatch(idDomicile, idExterieur, bouton) {
   const carte = bouton.closest('.match-card');
   const resultat = carte.querySelector('.analyse-resultat');
@@ -359,24 +367,60 @@ async function analyserMatch(idDomicile, idExterieur, bouton) {
     const d = data.forme.domicile;
     const e = data.forme.exterieur;
     const p = data.estimation.probabilites;
+    const m = data.estimation.marches || {};
+
+    const afficherPourcentage = valeur =>
+      Number.isFinite(Number(valeur)) ? `${Number(valeur).toFixed(1)}%` : 'Indisponible';
 
     resultat.innerHTML = `
       <div class="panel">
         <h3>📊 Résultats de l'analyse</h3>
-        <p><strong>${echapper(data.match.domicile)}</strong> : 
+
+        <p><strong>${echapper(data.match.domicile)}</strong> :
         ${d.victoires} V • ${d.nuls} N • ${d.defaites} D</p>
         <p>Buts marqués : ${d.buts_marques} (${d.moyenne_buts_marques} par match)</p>
+        <p>Buts encaissés : ${d.buts_encaisses} (${d.moyenne_buts_encaisses} par match)</p>
+
         <hr>
+
         <p><strong>${echapper(data.match.exterieur)}</strong> :
         ${e.victoires} V • ${e.nuls} N • ${e.defaites} D</p>
         <p>Buts marqués : ${e.buts_marques} (${e.moyenne_buts_marques} par match)</p>
+        <p>Buts encaissés : ${e.buts_encaisses} (${e.moyenne_buts_encaisses} par match)</p>
+
         <hr>
-        <h3>Estimations du moteur</h3>
-        <p>1 — Victoire domicile : <strong>${p.domicile}%</strong></p>
-        <p>X — Match nul : <strong>${p.nul}%</strong></p>
-        <p>2 — Victoire extérieur : <strong>${p.exterieur}%</strong></p>
+
+        <h3>🎯 Résultat du match</h3>
+        <p>1 — Victoire domicile : <strong>${afficherPourcentage(p.domicile)}</strong></p>
+        <p>X — Match nul : <strong>${afficherPourcentage(p.nul)}</strong></p>
+        <p>2 — Victoire extérieur : <strong>${afficherPourcentage(p.exterieur)}</strong></p>
+
         <p>Score indicatif : <strong>${echapper(data.estimation.score_indicatif)}</strong></p>
         <p>Tendance : <strong>${echapper(data.estimation.tendance)}</strong></p>
+
+        <hr>
+
+        <h3>⚽ Marchés de buts</h3>
+        <div class="market-grid">
+          <div class="market">
+            <span>Plus de 1,5 but</span>
+            <strong>${afficherPourcentage(m.plus_de_1_5)}</strong>
+            <small>2 buts ou plus</small>
+          </div>
+
+          <div class="market">
+            <span>Plus de 2,5 buts</span>
+            <strong>${afficherPourcentage(m.plus_de_2_5)}</strong>
+            <small>3 buts ou plus</small>
+          </div>
+
+          <div class="market">
+            <span>BTTS — Oui</span>
+            <strong>${afficherPourcentage(m.btts_oui)}</strong>
+            <small>Les deux équipes marquent</small>
+          </div>
+        </div>
+
         <p class="muted">${echapper(data.avertissement)}</p>
       </div>
     `;
@@ -387,7 +431,8 @@ async function analyserMatch(idDomicile, idExterieur, bouton) {
     bouton.disabled = false;
     bouton.textContent = 'Analyser ce match';
   }
-  }
+}
+
 async function chargerMatchs() {
   const liste = document.getElementById('liste-matchs');
   liste.innerHTML = '<div class="loading">Chargement des matchs...</div>';
@@ -424,6 +469,7 @@ async function chargerMatchs() {
           <strong>Aucun match trouvé</strong>
           <p>Aucune rencontre n'est disponible sur cette période.</p>
         </div>`;
+
       document.getElementById('accueil-matchs').innerHTML =
         '<p class="muted">Aucun match disponible.</p>';
       return;
@@ -464,4 +510,5 @@ chargerMatchs();
 </script>
 
 </body>
-</html>
+  </html>
+  
