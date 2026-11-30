@@ -61,6 +61,7 @@ footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
 .market strong{font-size:21px;color:#ff6876}
 .market small{color:#aaa;font-size:11px}
 .selection{border-left:3px solid #e32636}
+.warning{color:#ffb3ba;font-size:12px}
 @media(min-width:650px){
 .grid{grid-template-columns:repeat(3,1fr)}
 .match-card{padding:18px}
@@ -574,8 +575,9 @@ async function chargerCouponAuto() {
   zone.innerHTML = '<div class="panel loading">Chargement du coupon...</div>';
 
   try {
-    const response = await fetch('/api/pronostics-auto');
-    const data = await response.json    const data = await response.json();
+    const response = await fetch('/api/pronostics-auto'
+);
+    const data = await response.json();
 
     if (!response.ok || !data.succes) {
       throw new Error(data.message || 'Impossible de charger le coupon.');
@@ -625,7 +627,6 @@ async function chargerCouponAuto() {
   }
 }
 
-// Chargement initial des matchs
 chargerMatchs();
 </script>
 
