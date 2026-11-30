@@ -312,9 +312,18 @@ function afficherMatch(match) {
       </div>
 
       <div class="match-status">${statutFr(match.statut)}</div>
+
+      <button
+        class="btn-analyser"
+        onclick="analyserMatch(${Number(match.id_domicile) || 0}, ${Number(match.id_exterieur) || 0}, this)"
+        ${!match.id_domicile || !match.id_exterieur ? 'disabled' : ''}>
+        Analyser ce match
+      </button>
+
+      <div class="analyse-resultat"></div>
     </div>
   `;
-}
+            }
 
 async function chargerMatchs() {
   const liste = document.getElementById('liste-matchs');
