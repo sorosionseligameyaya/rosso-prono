@@ -148,8 +148,8 @@ async function recupererForme(teamId) {
   const matchs = (data.matches || [])
     .filter(m =>
       m.status === 'FINISHED' &&
-      m.score?.fullTime?.home !== null &&
-      m.score?.fullTime?.away !== null
+      m.score?.fullTime?.home != null &&
+      m.score?.fullTime?.away != null
     )
     .sort((a, b) =>
       new Date(b.utcDate) - new Date(a.utcDate)
@@ -220,7 +220,7 @@ async function recupererForme(teamId) {
   return stats;
 }
 
-// Calcul de la loi de Poisson pour estimer les buts
+// Calcul de la loi de Poisson
 function poisson(lambda, buts) {
   let resultat = Math.exp(-lambda);
 
@@ -231,6 +231,7 @@ function poisson(lambda, buts) {
   return resultat;
 }
 
+// Calcul des probabilités et des marchés
 function calculerProbabilites(butsDomicile, butsExterieur) {
   const domicile = Math.max(0.15, Math.min(5, butsDomicile));
   const exterieur = Math.max(0.15, Math.min(5, butsExterieur));
@@ -239,22 +240,65 @@ function calculerProbabilites(butsDomicile, butsExterieur) {
   let pn = 0;
   let p2 = 0;
 
-  for (let h = 0; h <= 8; h++) {
-    for (let a = 0; a <= 8; a++) {
+  let meilleurScore = {
+    domicile: 0,
+    exterieur: 0,
+    probabilite: -1
+  };
+
+  for (let h = 0; h <= 15; h++) {
+    for (let a = 0; a <= 15; a++) {
       const p = poisson(domicile, h) * poisson(exterieur, a);
 
       if (h > a) p1 += p;
       else if (h === a) pn += p;
       else p2 += p;
+
+      if (p > meilleurScore.probabilite) {
+        meilleurScore = {
+          domicile: h,
+          exterieur: a,
+          probabilite: p
+        };
+      }
     }
   }
 
   const total = p1 + pn + p2;
 
+  // Distribution du nombre total de buts
+  const somme = domicile + exterieur;
+  const facteur = Math.exp(-somme);
+
+  // Probabilité de 0 ou 1 but
+  const pMoinsDeDeuxButs = facteur * (1 + somme);
+
+  // Probabilité de 0, 1 ou 2 buts
+  const pMoinsDeTroisButs =
+    facteur * (1 + somme + (somme ** 2) / 2);
+
+  // Les deux équipes marquent
+  const pBttsOui =
+    (1 - Math.exp(-domicile)) *
+    (1 - Math.exp(-exterieur));
+
   return {
     domicile: Number((p1 / total * 100).toFixed(1)),
     nul: Number((pn / total * 100).toFixed(1)),
-    exterieur: Number((p2 / total * 100).toFixed(1))
+    exterieur: Number((p2 / total * 100).toFixed(1)),
+
+    marches: {
+      plus_de_1_5: Number(
+        ((1 - pMoinsDeDeuxButs) * 100).toFixed(1)
+      ),
+      plus_de_2_5: Number(
+        ((1 - pMoinsDeTroisButs) * 100).toFixed(1)
+      ),
+      btts_oui: Number((pBttsOui * 100).toFixed(1))
+    },
+
+    score_le_plus_probable:
+      `${meilleurScore.domicile} - ${meilleurScore.exterieur}`
   };
 }
 
@@ -314,13 +358,14 @@ app.post('/api/analyse', async (req, res) => {
       butsAttendusExterieur
     );
 
-    const scoreDomicile = Math.round(butsAttendusDomicile);
-    const scoreExterieur = Math.round(butsAttendusExterieur);
+    const scoreIndicatif = probabilites.score_le_plus_probable;
 
     let tendance = 'Match nul';
 
-    if (probabilites.domicile > probabilites.nul &&
-        probabilites.domicile > probabilites.exterieur) {
+    if (
+      probabilites.domicile > probabilites.nul &&
+      probabilites.domicile > probabilites.exterieur
+    ) {
       tendance = 'Avantage domicile';
     } else if (
       probabilites.exterieur > probabilites.nul &&
@@ -331,22 +376,41 @@ app.post('/api/analyse', async (req, res) => {
 
     res.json({
       succes: true,
+
       match: {
         domicile: domicile || 'Équipe domicile',
         exterieur: exterieur || 'Équipe extérieure'
       },
+
       forme: {
         domicile: formeDomicile,
         exterieur: formeExterieur
       },
+
       estimation: {
-        buts_attendus_domicile: Number(butsAttendusDomicile.toFixed(2)),
-        buts_attendus_exterieur: Number(butsAttendusExterieur.toFixed(2)),
-        score_indicatif: `${scoreDomicile} - ${scoreExterieur}`,
-        probabilites: probabilites,
+        buts_attendus_domicile: Number(
+          butsAttendusDomicile.toFixed(2)
+        ),
+
+        buts_attendus_exterieur: Number(
+          butsAttendusExterieur.toFixed(2)
+        ),
+
+        score_indicatif: scoreIndicatif,
+
+        probabilites: {
+          domicile: probabilites.domicile,
+          nul: probabilites.nul,
+          exterieur: probabilites.exterieur
+        },
+
+        marches: probabilites.marches,
+
         tendance: tendance
       },
-      avertissement: 'Estimations statistiques basées sur les derniers matchs disponibles. Ce ne sont ni des garanties ni des probabilités officiellement calibrées.'
+
+      avertissement:
+        'Estimations statistiques basées sur les cinq derniers matchs disponibles et un modèle de Poisson simplifié. Ce ne sont ni des garanties ni des probabilités officiellement calibrées.'
     });
 
   } catch (error) {
@@ -361,4 +425,4 @@ app.post('/api/analyse', async (req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ROSSO PRONO fonctionne sur le port ${PORT}`);
 });
-      
+  
