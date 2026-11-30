@@ -1,0 +1,22 @@
+
+{
+  "id": "/",
+  "name": "ROSSO PRONO",
+  "short_name": "ROSSO",
+  "description": "Analyses et pronostics football",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/icons/rosso-prono.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
