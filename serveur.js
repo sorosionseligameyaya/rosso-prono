@@ -421,7 +421,149 @@ app.post('/api/analyse', async (req, res) => {
     });
   }
 });
+// ======================================
+// PRONOSTICS ET COUPONS AUTOMATIQUES
+// ======================================
 
+app.get('/api/pronostics-auto', async (req, res) => {
+  try {
+    const maintenant = new Date();
+    const fin = new Date(maintenant);
+    fin.setDate(fin.getDate() + 7);
+
+    const formatDate = d => d.toISOString().slice(0, 10);
+
+    const url = new URL(
+      'https://api.football-data.org/v4/matches'
+    );
+
+    url.searchParams.set('dateFrom', formatDate(maintenant));
+    url.searchParams.set('dateTo', formatDate(fin));
+
+    const data = await appelFootballData(url);
+
+    const matchs = (data.matches || [])
+      .filter(m =>
+        ['TIMED', 'SCHEDULED'].includes(m.status) &&
+        m.homeTeam?.id &&
+        m.awayTeam?.id
+      )
+      .sort((a, b) =>
+        new Date(a.utcDate) - new Date(b.utcDate)
+      )
+      .slice(0, 3);
+
+    const pronostics = [];
+
+    for (const match of matchs) {
+      try {
+        const [dom, ext] = await Promise.all([
+          recupererForme(match.homeTeam.id),
+          recupererForme(match.awayTeam.id)
+        ]);
+
+        if (
+          dom.nombre_matchs < 3 ||
+          ext.nombre_matchs < 3
+        ) continue;
+
+        const butsDom = (
+          dom.moyenne_buts_marques +
+          ext.moyenne_buts_encaisses
+        ) / 2;
+
+        const butsExt = (
+          ext.moyenne_buts_marques +
+          dom.moyenne_buts_encaisses
+        ) / 2;
+
+        const analyse = calculerProbabilites(
+          butsDom,
+          butsExt
+        );
+
+        const choix = [
+          {
+            marche: 'Victoire domicile',
+            probabilite: analyse.domicile
+          },
+          {
+            marche: 'Match nul',
+            probabilite: analyse.nul
+          },
+          {
+            marche: 'Victoire extérieur',
+            probabilite: analyse.exterieur
+          },
+          {
+            marche: 'Plus de 1,5 but',
+            probabilite: analyse.marches.plus_de_1_5
+          },
+          {
+            marche: 'Plus de 2,5 buts',
+            probabilite: analyse.marches.plus_de_2_5
+          },
+          {
+            marche: 'BTTS — Oui',
+            probabilite: analyse.marches.btts_oui
+          }
+        ];
+
+        choix.sort((a, b) =>
+          b.probabilite - a.probabilite
+        );
+
+        const meilleur = choix[0];
+
+        if (meilleur.probabilite >= 70) {
+          pronostics.push({
+            match: `${match.homeTeam.name} - ${match.awayTeam.name}`,
+            competition: match.competition?.name,
+            date: match.utcDate,
+            selection: meilleur.marche,
+            probabilite: meilleur.probabilite,
+            score_indicatif: analyse.score_le_plus_probable
+          });
+        }
+
+      } catch (erreurMatch) {
+        console.error(
+          'Analyse impossible :',
+          match.homeTeam.name,
+          erreurMatch.message
+        );
+      }
+    }
+
+    const coupons = [...pronostics]
+      .sort((a, b) =>
+        b.probabilite - a.probabilite
+      )
+      .slice(0, 3);
+
+    res.json({
+      succes: true,
+      matchs_examines: matchs.length,
+      nombre_pronostics: pronostics.length,
+      pronostics,
+      coupon: {
+        nombre_selections: coupons.length,
+        selections: coupons,
+        avertissement:
+          'Coupon statistique sans cotes bookmaker. Les sélections ne garantissent aucun gain.'
+      },
+      avertissement:
+        'Estimations issues des cinq derniers matchs disponibles et d’un modèle de Poisson simplifié. Seuil de sélection : 70 %.'
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      succes: false,
+      message: 'Impossible de générer les pronostics automatiques.',
+      details: error.message
+    });
+  }
+});
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`ROSSO PRONO fonctionne sur le port ${PORT}`);
 });
