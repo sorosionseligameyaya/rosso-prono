@@ -1,7 +1,7 @@
 
 {
   "name": "rosso-prono",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "description": "Application intelligente d'analyse et de pronostics football",
   "main": "serveur.js",
   "scripts": {
@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "express": "^4.21.2",
-    "cors": "^2.8.5"
+    "cors": "^2.8.5",
+    "pg": "^8.16.3"
   }
 }
