@@ -324,7 +324,70 @@ function afficherMatch(match) {
     </div>
   `;
             }
+async function analyserMatch(idDomicile, idExterieur, bouton) {
+  const carte = bouton.closest('.match-card');
+  const resultat = carte.querySelector('.analyse-resultat');
+  const equipes = carte.querySelectorAll('.team-name');
 
+  if (!idDomicile || !idExterieur) {
+    resultat.innerHTML = '<p class="error">Identifiants des équipes indisponibles.</p>';
+    return;
+  }
+
+  bouton.disabled = true;
+  bouton.textContent = 'Analyse en cours...';
+  resultat.innerHTML = '<p class="loading">Étude des statistiques récentes...</p>';
+
+  try {
+    const response = await fetch('/api/analyse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id_domicile: idDomicile,
+        id_exterieur: idExterieur,
+        domicile: equipes[0]?.textContent || '',
+        exterieur: equipes[1]?.textContent || ''
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.succes) {
+      throw new Error(data.message || data.details || 'Analyse impossible');
+    }
+
+    const d = data.forme.domicile;
+    const e = data.forme.exterieur;
+    const p = data.estimation.probabilites;
+
+    resultat.innerHTML = `
+      <div class="panel">
+        <h3>📊 Résultats de l'analyse</h3>
+        <p><strong>${echapper(data.match.domicile)}</strong> : 
+        ${d.victoires} V • ${d.nuls} N • ${d.defaites} D</p>
+        <p>Buts marqués : ${d.buts_marques} (${d.moyenne_buts_marques} par match)</p>
+        <hr>
+        <p><strong>${echapper(data.match.exterieur)}</strong> :
+        ${e.victoires} V • ${e.nuls} N • ${e.defaites} D</p>
+        <p>Buts marqués : ${e.buts_marques} (${e.moyenne_buts_marques} par match)</p>
+        <hr>
+        <h3>Estimations du moteur</h3>
+        <p>1 — Victoire domicile : <strong>${p.domicile}%</strong></p>
+        <p>X — Match nul : <strong>${p.nul}%</strong></p>
+        <p>2 — Victoire extérieur : <strong>${p.exterieur}%</strong></p>
+        <p>Score indicatif : <strong>${echapper(data.estimation.score_indicatif)}</strong></p>
+        <p>Tendance : <strong>${echapper(data.estimation.tendance)}</strong></p>
+        <p class="muted">${echapper(data.avertissement)}</p>
+      </div>
+    `;
+  } catch (error) {
+    resultat.innerHTML =
+      `<p class="error">${echapper(error.message)}</p>`;
+  } finally {
+    bouton.disabled = false;
+    bouton.textContent = 'Analyser ce match';
+  }
+  }
 async function chargerMatchs() {
   const liste = document.getElementById('liste-matchs');
   liste.innerHTML = '<div class="loading">Chargement des matchs...</div>';
