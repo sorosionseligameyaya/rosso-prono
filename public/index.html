@@ -62,6 +62,8 @@ footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
 .market small{color:#aaa;font-size:11px}
 .selection{border-left:3px solid #e32636}
 .warning{color:#ffb3ba;font-size:12px}
+.btn-analyser{margin-top:14px;width:100%}
+hr{border:0;border-top:1px solid #383838;margin:16px 0}
 @media(min-width:650px){
 .grid{grid-template-columns:repeat(3,1fr)}
 .match-card{padding:18px}
@@ -332,6 +334,9 @@ function afficherMatch(match) {
     </div>
   `;
 }
+</script>
+</body>
+</html>
 
 async function analyserMatch(idDomicile, idExterieur, bouton) {
   const carte = bouton.closest('.match-card');
@@ -350,7 +355,7 @@ async function analyserMatch(idDomicile, idExterieur, bouton) {
   try {
     const response = await fetch('/api/analyse', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         id_domicile: idDomicile,
         id_exterieur: idExterieur,
@@ -370,56 +375,60 @@ async function analyserMatch(idDomicile, idExterieur, bouton) {
     const p = data.estimation.probabilites;
     const m = data.estimation.marches || {};
 
-    const afficherPourcentage = valeur =>
+    const pct = valeur =>
       Number.isFinite(Number(valeur))
-        ? `${Number(valeur).toFixed(1)}%`
+        ? Number(valeur).toFixed(1) + '%'
         : 'Indisponible';
 
     resultat.innerHTML = `
       <div class="panel">
         <h3>📊 Résultats de l'analyse</h3>
 
-        <p><strong>${echapper(data.match.domicile)}</strong> :
-        ${d.victoires} V • ${d.nuls} N • ${d.defaites} D</p>
-        <p>Buts marqués : ${d.buts_marques} (${d.moyenne_buts_marques} par match)</p>
-        <p>Buts encaissés : ${d.buts_encaisses} (${d.moyenne_buts_encaisses} par match)</p>
+        <p><strong>${echapper(data.match.domicile)}</strong></p>
+        <p>${d.victoires} V • ${d.nuls} N • ${d.defaites} D</p>
+        <p>Buts marqués : ${d.buts_marques}</p>
+        <p>Buts encaissés : ${d.buts_encaisses}</p>
 
         <hr>
 
-        <p><strong>${echapper(data.match.exterieur)}</strong> :
-        ${e.victoires} V • ${e.nuls} N • ${e.defaites} D</p>
-        <p>Buts marqués : ${e.buts_marques} (${e.moyenne_buts_marques} par match)</p>
-        <p>Buts encaissés : ${e.buts_encaisses} (${e.moyenne_buts_encaisses} par match)</p>
+        <p><strong>${echapper(data.match.exterieur)}</strong></p>
+        <p>${e.victoires} V • ${e.nuls} N • ${e.defaites} D</p>
+        <p>Buts marqués : ${e.buts_marques}</p>
+        <p>Buts encaissés : ${e.buts_encaisses}</p>
 
         <hr>
 
         <h3>🎯 Résultat du match</h3>
-        <p>1 — Victoire domicile : <strong>${afficherPourcentage(p.domicile)}</strong></p>
-        <p>X — Match nul : <strong>${afficherPourcentage(p.nul)}</strong></p>
-        <p>2 — Victoire extérieur : <strong>${afficherPourcentage(p.exterieur)}</strong></p>
+        <p>1 — Domicile : <strong>${pct(p.domicile)}</strong></p>
+        <p>X — Nul : <strong>${pct(p.nul)}</strong></p>
+        <p>2 — Extérieur : <strong>${pct(p.exterieur)}</strong></p>
 
-        <p>Score indicatif : <strong>${echapper(data.estimation.score_indicatif)}</strong></p>
-        <p>Tendance : <strong>${echapper(data.estimation.tendance)}</strong></p>
+        <p>Score indicatif :
+        <strong>${echapper(data.estimation.score_indicatif)}</strong></p>
+
+        <p>Tendance :
+        <strong>${echapper(data.estimation.tendance)}</strong></p>
 
         <hr>
 
         <h3>⚽ Marchés de buts</h3>
+
         <div class="market-grid">
           <div class="market">
             <span>Plus de 1,5 but</span>
-            <strong>${afficherPourcentage(m.plus_de_1_5)}</strong>
+            <strong>${pct(m.plus_de_1_5)}</strong>
             <small>2 buts ou plus</small>
           </div>
 
           <div class="market">
             <span>Plus de 2,5 buts</span>
-            <strong>${afficherPourcentage(m.plus_de_2_5)}</strong>
+            <strong>${pct(m.plus_de_2_5)}</strong>
             <small>3 buts ou plus</small>
           </div>
 
           <div class="market">
             <span>BTTS — Oui</span>
-            <strong>${afficherPourcentage(m.btts_oui)}</strong>
+            <strong>${pct(m.btts_oui)}</strong>
             <small>Les deux équipes marquent</small>
           </div>
         </div>
@@ -427,6 +436,7 @@ async function analyserMatch(idDomicile, idExterieur, bouton) {
         <p class="muted">${echapper(data.avertissement)}</p>
       </div>
     `;
+
   } catch (error) {
     resultat.innerHTML =
       `<p class="error">${echapper(error.message)}</p>`;
@@ -438,7 +448,9 @@ async function analyserMatch(idDomicile, idExterieur, bouton) {
 
 async function chargerMatchs() {
   const liste = document.getElementById('liste-matchs');
-  liste.innerHTML = '<div class="loading">Chargement des matchs...</div>';
+
+  liste.innerHTML =
+    '<div class="loading">Chargement des matchs...</div>';
 
   try {
     const response = await fetch('/api/matchs');
@@ -465,26 +477,29 @@ async function chargerMatchs() {
     document.getElementById('badge-donnees').textContent =
       'Données connectées';
 
-    if (matchs.length === 0) {
+    if (!matchs.length) {
       liste.innerHTML = `
         <div class="empty">
           <div class="symbol">⚽</div>
           <strong>Aucun match trouvé</strong>
-          <p>Aucune rencontre n'est disponible sur cette période.</p>
+          <p>Aucune rencontre disponible sur cette période.</p>
         </div>`;
 
       document.getElementById('accueil-matchs').innerHTML =
         '<p class="muted">Aucun match disponible.</p>';
+
       return;
     }
 
     liste.innerHTML = matchs.map(afficherMatch).join('');
 
-    const prochains = matchs
-      .filter(m => m.statut === 'TIMED' || m.statut === 'SCHEDULED')
-      .slice(0, 3);
+    const prochains = matchs.filter(m =>
+      m.statut === 'TIMED' || m.statut === 'SCHEDULED'
+    ).slice(0, 3);
 
-    const selection = prochains.length ? prochains : matchs.slice(0, 3);
+    const selection = prochains.length
+      ? prochains
+      : matchs.slice(0, 3);
 
     document.getElementById('accueil-matchs').innerHTML =
       selection.map(afficherMatch).join('');
@@ -495,7 +510,7 @@ async function chargerMatchs() {
         <div class="symbol">⚠️</div>
         <strong class="error">Impossible de charger les matchs</strong>
         <p>${echapper(error.message)}</p>
-        <p class="muted">Vérifie la connexion et réessaie.</p>
+        <button onclick="chargerMatchs()">Réessayer</button>
       </div>`;
 
     document.getElementById('nombre-accueil').textContent =
@@ -509,13 +524,13 @@ async function chargerMatchs() {
   }
 }
 
-// Chargement des pronostics automatiques
 async function chargerPronosticsAuto() {
   const zone = document.getElementById('pronostics-contenu');
 
   if (!zone) return;
 
-  zone.innerHTML = '<div class="panel loading">Chargement des pronostics...</div>';
+  zone.innerHTML =
+    '<div class="panel loading">Chargement des pronostics...</div>';
 
   try {
     const response = await fetch('/api/pronostics-auto');
@@ -525,7 +540,7 @@ async function chargerPronosticsAuto() {
       throw new Error(data.details || data.message || 'Chargement impossible');
     }
 
-    if (!data.pronostics || data.pronostics.length === 0) {
+    if (!data.pronostics || !data.pronostics.length) {
       zone.innerHTML = `
         <div class="panel empty">
           <div class="symbol">🎯</div>
@@ -547,8 +562,10 @@ async function chargerPronosticsAuto() {
           <h3>${echapper(p.match)}</h3>
           <p class="match-date">${dateFr(p.date)}</p>
           <p>Sélection : <strong>${echapper(p.selection)}</strong></p>
-          <p>Estimation du modèle : <strong>${echapper(p.probabilite)}%</strong></p>
-          <p>Score indicatif : <strong>${echapper(p.score_indicatif)}</strong></p>
+          <p>Estimation du modèle :
+          <strong>${echapper(p.probabilite)}%</strong></p>
+          <p>Score indicatif :
+          <strong>${echapper(p.score_indicatif)}</strong></p>
         </div>
       `).join('')}
 
@@ -572,54 +589,92 @@ async function chargerCouponAuto() {
 
   if (!zone) return;
 
-  zone.innerHTML = '<div class="panel loading">Chargement du coupon...</div>';
+  zone.innerHTML =
+    '<div class="panel loading">Chargement du coupon...</div>';
 
   try {
-    const response = await fetch('/api/pronostics-auto'
-);
+    const response = await fetch('/api/pronostics-auto');
     const data = await response.json();
 
     if (!response.ok || !data.succes) {
-      throw new Error(data.message || 'Impossible de charger le coupon.');
+      throw new Error(
+        data.details || data.message || 'Chargement du coupon impossible'
+      );
     }
 
-    const selections = data.coupon?.selections || [];
-
-    if (selections.length === 0) {
+    if (!data.pronostics || data.pronostics.length === 0) {
       zone.innerHTML = `
-        <div class="panel">
-          <h3>Aucun coupon disponible</h3>
-          <p>Aucune sélection ne satisfait actuellement notre seuil statistique.</p>
-        </div>
-      `;
+        <div class="panel empty">
+          <div class="symbol">🎟️</div>
+          <strong>Aucun coupon disponible</strong>
+          <p>Aucune sélection suffisamment fiable n'a été retenue.</p>
+        </div>`;
       return;
     }
 
+    const selections = data.pronostics.slice(0, 5);
+
     zone.innerHTML = `
       <div class="panel">
-        <h3>🎯 COUPON AUTOMATIQUE</h3>
-        <p>${selections.length} sélection(s)</p>
+        <h3>🎟️ COUPON ROSSO PRONO</h3>
+        <span class="status">Sélections statistiques</span>
 
-        ${selections.map((p, index) => `
-          <div class="match-card">
-            <strong>${index + 1}. ${echapper(p.match || 'Match')}</strong>
-            <p>${echapper(p.competition || '')}</p>
-            <p>Pronostic : <strong>${echapper(p.selection || '')}</strong></p>
-            <p>Probabilité estimée : <strong>${Number(p.probabilite).toFixed(1)} %</strong></p>
-            <p>Score indicatif : ${echapper(p.score_indicatif || 'Non disponible')}</p>
-          </div>
-        `).join('')}
-
-        <p class="warning">
-          ${echapper(data.coupon?.avertissement || data.avertissement || 'Pronostics statistiques sans garantie de gain.')}
+        <p class="muted">
+          ${selections.length} sélection(s) retenue(s)
         </p>
       </div>
+
+      ${selections.map((p, index) => `
+        <div class="match-card selection">
+          <span class="competition">
+            SÉLECTION ${index + 1}
+          </span>
+
+          <h3>${echapper(p.match)}</h3>
+
+          <p class="match-date">
+            ${dateFr(p.date)}
+          </p>
+
+          <p>
+            Pronostic :
+            <strong>${echapper(p.selection)}</strong>
+          </p>
+
+          <p>
+            Estimation :
+            <strong>${echapper(p.probabilite)}%</strong>
+          </p>
+
+          <p>
+            Score indicatif :
+            <strong>${echapper(p.score_indicatif)}</strong>
+          </p>
+        </div>
+      `).join('')}
+
+      <div class="panel">
+        <h3>📊 Bilan du coupon</h3>
+        <p>Nombre de sélections : ${selections.length}</p>
+        <p>Matchs examinés : ${Number(data.matchs_examines) || 0}</p>
+        <p class="warning">
+          Attention : les estimations ne garantissent pas les résultats.
+        </p>
+        <p class="muted">
+          ${echapper(data.avertissement || 'Les pronostics reposent sur les données disponibles.')}
+        </p>
+        <button class="secondary" onclick="copierCoupon()">
+          Copier le coupon
+        </button>
+      </div>
     `;
+
+    window.dernierCoupon = selections;
 
   } catch (error) {
     zone.innerHTML = `
       <div class="panel">
-        <h3>Erreur de chargement</h3>
+        <h3 class="error">Erreur de chargement</h3>
         <p>${echapper(error.message)}</p>
         <button onclick="chargerCouponAuto()">Réessayer</button>
       </div>
@@ -627,7 +682,43 @@ async function chargerCouponAuto() {
   }
 }
 
+// Copier le coupon
+async function copierCoupon() {
+  const selections = window.dernierCoupon || [];
+
+  if (!selections.length) {
+    alert('Aucun coupon à copier.');
+    return;
+  }
+
+  const texte = [
+    'ROSSO PRONO',
+    'COUPON AUTOMATIQUE',
+    '',
+    ...selections.map((p, i) =>
+      `${i + 1}. ${p.match}\nPronostic : ${p.selection}\nEstimation : ${p.probabilite}%`
+    ),
+    '',
+    'La précision avant le hasard.'
+  ].join('\n');
+
+  try {
+    await navigator.clipboard.writeText(texte);
+    alert('Coupon copié avec succès !');
+  } catch (error) {
+    const zone = document.createElement('textarea');
+    zone.value = texte;
+    document.body.appendChild(zone);
+    zone.select();
+    document.execCommand('copy');
+    zone.remove();
+    alert('Coupon copié.');
+  }
+}
+
+// Chargement initial de l'application
 chargerMatchs();
+
 </script>
 
 </body>
