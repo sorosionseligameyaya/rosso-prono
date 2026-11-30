@@ -17,6 +17,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 const cache = new Map();
 const historiqueMemoire = new Map();
 
+// Limite les appels API pour éviter les erreurs 429.
+let derniereRequeteAPI = 0;
+let fileRequetesAPI = Promise.resolve();
+
+function attendre(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 const pool = process.env.DATABASE_URL
   ? new Pool({
       connectionString: process.env.DATABASE_URL,
@@ -51,10 +59,12 @@ async function initialiserBase() {
 
 function cacheLire(key) {
   const item = cache.get(key);
+
   if (!item || Date.now() - item.date > item.duree) {
     cache.delete(key);
     return null;
   }
+
   return item.valeur;
 }
 
@@ -64,29 +74,72 @@ function cacheEcrire(key, value, duree) {
     date: Date.now(),
     duree
   });
+
   return value;
 }
 
 async function footballData(route) {
   if (!TOKEN) {
-    const error = new Error('FOOTBALL_DATA_TOKEN manque dans Render.');
+    const error = new Error(
+      'FOOTBALL_DATA_TOKEN manque dans Render.'
+    );
     error.status = 503;
     throw error;
   }
 
-  const response = await fetch(API_BASE + route, {
-    headers: { 'X-Auth-Token': TOKEN }
+  const operation = fileRequetesAPI.then(async () => {
+    const delai = Math.max(
+      0,
+      6500 - (Date.now() - derniereRequeteAPI)
+    );
+
+    if (delai > 0) await attendre(delai);
+
+    derniereRequeteAPI = Date.now();
+
+    let response = await fetch(API_BASE + route, {
+      headers: {
+        'X-Auth-Token': TOKEN
+      }
+    });
+
+    if (response.status === 429) {
+      const retryAfter =
+        Number(response.headers.get('Retry-After')) || 60;
+
+      console.warn(
+        `Limite API atteinte. Nouvelle tentative dans ${retryAfter}s.`
+      );
+
+      await attendre(Math.max(10, retryAfter) * 1000);
+
+      derniereRequeteAPI = Date.now();
+
+      response = await fetch(API_BASE + route, {
+        headers: {
+          'X-Auth-Token': TOKEN
+        }
+      });
+    }
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+
+      const error = new Error(
+        `Erreur fournisseur football : ${response.status}` +
+        (detail ? ' - ' + detail.slice(0, 180) : '')
+      );
+
+      error.status = response.status;
+      throw error;
+    }
+
+    return response.json();
   });
 
-  if (!response.ok) {
-    const error = new Error(
-      `Erreur fournisseur football : ${response.status}`
-    );
-    error.status = response.status;
-    throw error;
-  }
+  fileRequetesAPI = operation.catch(() => {});
 
-  return response.json();
+  return operation;
 }
 
 function dateISO(date) {
@@ -115,7 +168,9 @@ async function obtenirMatchs() {
   if (cached) return cached;
 
   const debut = new Date();
-  const fin = new Date(debut.getTime() + 7 * 86400000);
+  const fin = new Date(
+    debut.getTime() + 7 * 86400000
+  );
 
   const debutISO = dateISO(debut);
   const finISO = dateISO(fin);
@@ -126,13 +181,22 @@ async function obtenirMatchs() {
 
   const matchs = (data.matches || [])
     .filter(m => m.homeTeam?.id && m.awayTeam?.id)
-    .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
+    .sort(
+      (a, b) => new Date(a.utcDate) - new Date(b.utcDate)
+    )
     .map(normaliserMatch);
 
-  return cacheEcrire('matchs', {
-    periode: { debut: debutISO, fin: finISO },
-    matchs
-  }, 5 * 60 * 1000);
+  return cacheEcrire(
+    'matchs',
+    {
+      periode: {
+        debut: debutISO,
+        fin: finISO
+      },
+      matchs
+    },
+    10 * 60 * 1000
+  );
 }
 
 function moyennePonderee(values) {
@@ -157,14 +221,19 @@ function statistiques(matchs, teamId) {
       m.score?.fullTime?.home != null &&
       m.score?.fullTime?.away != null
     )
-    .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
+    .sort(
+      (a, b) => new Date(b.utcDate) - new Date(a.utcDate)
+    )
     .slice(0, 10);
 
   const resultats = lignes.map(m => {
-    const home = Number(m.homeTeam.id) === Number(teamId);
+    const home =
+      Number(m.homeTeam.id) === Number(teamId);
+
     const marque = home
       ? m.score.fullTime.home
       : m.score.fullTime.away;
+
     const encaisse = home
       ? m.score.fullTime.away
       : m.score.fullTime.home;
@@ -173,7 +242,12 @@ function statistiques(matchs, teamId) {
       marque,
       encaisse,
       domicile: home,
-      resultat: marque > encaisse ? 'V' : marque < encaisse ? 'D' : 'N'
+      resultat:
+        marque > encaisse
+          ? 'V'
+          : marque < encaisse
+            ? 'D'
+            : 'N'
     };
   });
 
@@ -188,11 +262,23 @@ function statistiques(matchs, teamId) {
 
   return {
     matchs_joues: resultats.length,
-    victoires: resultats.filter(m => m.resultat === 'V').length,
-    nuls: resultats.filter(m => m.resultat === 'N').length,
-    defaites: resultats.filter(m => m.resultat === 'D').length,
-    buts_marques: resultats.reduce((s, m) => s + m.marque, 0),
-    buts_encaisses: resultats.reduce((s, m) => s + m.encaisse, 0),
+    victoires: resultats.filter(
+      m => m.resultat === 'V'
+    ).length,
+    nuls: resultats.filter(
+      m => m.resultat === 'N'
+    ).length,
+    defaites: resultats.filter(
+      m => m.resultat === 'D'
+    ).length,
+    buts_marques: resultats.reduce(
+      (s, m) => s + m.marque,
+      0
+    ),
+    buts_encaisses: resultats.reduce(
+      (s, m) => s + m.encaisse,
+      0
+    ),
     attaque: moyenne(resultats, 'marque'),
     defense: moyenne(resultats, 'encaisse'),
     domicile: {
@@ -211,26 +297,41 @@ function statistiques(matchs, teamId) {
 async function obtenirForme(teamId) {
   const key = `forme-${teamId}`;
   const cached = cacheLire(key);
+
   if (cached) return cached;
 
   const data = await footballData(
     `/teams/${teamId}/matches?status=FINISHED&limit=30`
   );
 
-  const forme = statistiques(data.matches || [], teamId);
+  const forme = statistiques(
+    data.matches || [],
+    teamId
+  );
 
-  return cacheEcrire(key, forme, 15 * 60 * 1000);
-}
-
+  return cacheEcrire(
+    key,
+    forme,
+    6 * 60 * 60 * 1000
+  );
+    }
 function melanger(speciale, generale) {
   if (speciale == null) return generale;
 
-  const poids = Math.min(0.65, speciale.matchs / (speciale.matchs + 5));
-  return speciale.valeur * poids + generale * (1 - poids);
+  const poids = Math.min(
+    0.65,
+    speciale.matchs / (speciale.matchs + 5)
+  );
+
+  return speciale.valeur * poids +
+    generale * (1 - poids);
 }
 
 function moyenneLieu(lieu, cle, generale) {
-  if (lieu.matchs === 0 || lieu[cle] == null) return generale;
+  if (lieu.matchs === 0 || lieu[cle] == null) {
+    return generale;
+  }
+
   return melanger({
     matchs: lieu.matchs,
     valeur: lieu[cle]
@@ -239,17 +340,28 @@ function moyenneLieu(lieu, cle, generale) {
 
 function factorielle(n) {
   let r = 1;
-  for (let i = 2; i <= n; i++) r *= i;
+
+  for (let i = 2; i <= n; i++) {
+    r *= i;
+  }
+
   return r;
 }
 
 function poisson(k, moyenne) {
-  if (moyenne <= 0) return k === 0 ? 1 : 0;
-  return Math.exp(-moyenne) * Math.pow(moyenne, k) / factorielle(k);
+  if (moyenne <= 0) {
+    return k === 0 ? 1 : 0;
+  }
+
+  return Math.exp(-moyenne) *
+    Math.pow(moyenne, k) /
+    factorielle(k);
 }
 
 function pct(value) {
-  return Math.round(Math.max(0, Math.min(1, value)) * 100);
+  return Math.round(
+    Math.max(0, Math.min(1, value)) * 100
+  );
 }
 
 function calculerEstimation(fd, fe) {
@@ -259,13 +371,34 @@ function calculerEstimation(fd, fe) {
     fd.attaque == null ||
     fe.attaque == null
   ) {
-    throw new Error('Échantillon statistique insuffisant.');
+    throw new Error(
+      'Échantillon statistique insuffisant.'
+    );
   }
 
-  const attaqueD = moyenneLieu(fd.domicile, 'attaque', fd.attaque);
-  const defenseD = moyenneLieu(fd.domicile, 'defense', fd.defense);
-  const attaqueE = moyenneLieu(fe.exterieur, 'attaque', fe.attaque);
-  const defenseE = moyenneLieu(fe.exterieur, 'defense', fe.defense);
+  const attaqueD = moyenneLieu(
+    fd.domicile,
+    'attaque',
+    fd.attaque
+  );
+
+  const defenseD = moyenneLieu(
+    fd.domicile,
+    'defense',
+    fd.defense
+  );
+
+  const attaqueE = moyenneLieu(
+    fe.exterieur,
+    'attaque',
+    fe.attaque
+  );
+
+  const defenseE = moyenneLieu(
+    fe.exterieur,
+    'defense',
+    fe.defense
+  );
 
   const moyenneD = Math.max(
     0.15,
@@ -282,7 +415,10 @@ function calculerEstimation(fd, fe) {
 
   for (let d = 0; d <= 10; d++) {
     for (let e = 0; e <= 10; e++) {
-      const proba = poisson(d, moyenneD) * poisson(e, moyenneE);
+      const proba =
+        poisson(d, moyenneD) *
+        poisson(e, moyenneE);
+
       scores.push({ d, e, proba });
       total += proba;
     }
@@ -295,7 +431,11 @@ function calculerEstimation(fd, fe) {
   let plus25 = 0;
   let moins25 = 0;
   let bttsOui = 0;
-  let meilleurScore = { score: '0-0', proba: 0 };
+
+  let meilleurScore = {
+    score: '0-0',
+    proba: 0
+  };
 
   for (const s of scores) {
     const p = s.proba / total;
@@ -308,7 +448,10 @@ function calculerEstimation(fd, fe) {
     if (buts >= 2) plus15 += p;
     if (buts >= 3) plus25 += p;
     if (buts <= 2) moins25 += p;
-    if (s.d > 0 && s.e > 0) bttsOui += p;
+
+    if (s.d > 0 && s.e > 0) {
+      bttsOui += p;
+    }
 
     if (p > meilleurScore.proba) {
       meilleurScore = {
@@ -328,6 +471,7 @@ function calculerEstimation(fd, fe) {
       nul: px,
       exterieur: p2
     },
+
     marches: {
       plus_de_1_5: pct(plus15),
       plus_de_2_5: pct(plus25),
@@ -338,18 +482,24 @@ function calculerEstimation(fd, fe) {
       double_chance_x2: pct(exterieur + nul),
       double_chance_12: pct(domicile + exterieur)
     },
+
     score_indicatif: meilleurScore.score,
+
     moyennes_buts: {
       domicile: Number(moyenneD.toFixed(2)),
       exterieur: Number(moyenneE.toFixed(2))
     },
-    tendance: p1 >= px && p1 >= p2
-      ? 'Avantage domicile'
-      : p2 >= px && p2 >= p1
-        ? 'Avantage extérieur'
-        : 'Match équilibré'
+
+    tendance:
+      p1 >= px && p1 >= p2
+        ? 'Avantage domicile'
+        : p2 >= px && p2 >= p1
+          ? 'Avantage extérieur'
+          : 'Match équilibré'
   };
-  function construireChoix(estimation) {
+}
+
+function construireChoix(estimation) {
   const m = estimation.marches;
   const p = estimation.probabilites;
 
@@ -366,7 +516,9 @@ function calculerEstimation(fd, fe) {
     ['Match nul', 'NUL', p.nul],
     ['Victoire extérieur', 'VICTOIRE_2', p.exterieur]
   ].map(([selection, marche, probabilite]) => ({
-    selection, marche, probabilite
+    selection,
+    marche,
+    probabilite
   }));
 }
 
@@ -390,15 +542,24 @@ async function enregistrerPronostic(item) {
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
       ON CONFLICT (match_id, marche) DO NOTHING
     `, [
-      row.match_id, row.match_name, row.competition, row.match_date,
-      row.selection, row.marche, row.probabilite, row.score_indicatif
+      row.match_id,
+      row.match_name,
+      row.competition,
+      row.match_date,
+      row.selection,
+      row.marche,
+      row.probabilite,
+      row.score_indicatif
     ]);
   } else {
-    historiqueMemoire.set(`${row.match_id}-${row.marche}`, {
-      ...row,
-      statut: 'EN_ATTENTE',
-      score_reel: null
-    });
+    historiqueMemoire.set(
+      `${row.match_id}-${row.marche}`,
+      {
+        ...row,
+        statut: 'EN_ATTENTE',
+        score_reel: null
+      }
+    );
   }
 }
 
@@ -406,18 +567,41 @@ function resultatMarche(marche, d, e) {
   const total = d + e;
 
   switch (marche) {
-    case 'PLUS_1_5': return total >= 2;
-    case 'PLUS_2_5': return total >= 3;
-    case 'MOINS_2_5': return total <= 2;
-    case 'BTTS_OUI': return d > 0 && e > 0;
-    case 'BTTS_NON': return d === 0 || e === 0;
-    case 'DOUBLE_CHANCE_1X': return d >= e;
-    case 'DOUBLE_CHANCE_X2': return e >= d;
-    case 'DOUBLE_CHANCE_12': return d !== e;
-    case 'VICTOIRE_1': return d > e;
-    case 'NUL': return d === e;
-    case 'VICTOIRE_2': return e > d;
-    default: return null;
+    case 'PLUS_1_5':
+      return total >= 2;
+
+    case 'PLUS_2_5':
+      return total >= 3;
+
+    case 'MOINS_2_5':
+      return total <= 2;
+
+    case 'BTTS_OUI':
+      return d > 0 && e > 0;
+
+    case 'BTTS_NON':
+      return d === 0 || e === 0;
+
+    case 'DOUBLE_CHANCE_1X':
+      return d >= e;
+
+    case 'DOUBLE_CHANCE_X2':
+      return e >= d;
+
+    case 'DOUBLE_CHANCE_12':
+      return d !== e;
+
+    case 'VICTOIRE_1':
+      return d > e;
+
+    case 'NUL':
+      return d === e;
+
+    case 'VICTOIRE_2':
+      return e > d;
+
+    default:
+      return null;
   }
 }
 
@@ -427,7 +611,9 @@ async function actualiserHistorique(matchs) {
       match.statut !== 'FINISHED' ||
       match.score_domicile == null ||
       match.score_exterieur == null
-    ) continue;
+    ) {
+      continue;
+    }
 
     const d = match.score_domicile;
     const e = match.score_exterieur;
@@ -440,12 +626,22 @@ async function actualiserHistorique(matchs) {
       );
 
       for (const row of rows.rows) {
-        const gagne = resultatMarche(row.marche, d, e);
+        const gagne = resultatMarche(
+          row.marche,
+          d,
+          e
+        );
+
         if (gagne === null) continue;
 
         await pool.query(
           'UPDATE pronostics SET statut=$1, score_reel=$2 WHERE match_id=$3 AND marche=$4',
-          [gagne ? 'GAGNE' : 'PERDU', score, match.id, row.marche]
+          [
+            gagne ? 'GAGNE' : 'PERDU',
+            score,
+            match.id,
+            row.marche
+          ]
         );
       }
     } else {
@@ -453,9 +649,16 @@ async function actualiserHistorique(matchs) {
         if (
           Number(item.match_id) !== Number(match.id) ||
           item.statut !== 'EN_ATTENTE'
-        ) continue;
+        ) {
+          continue;
+        }
 
-        const gagne = resultatMarche(item.marche, d, e);
+        const gagne = resultatMarche(
+          item.marche,
+          d,
+          e
+        );
+
         item.statut = gagne ? 'GAGNE' : 'PERDU';
         item.score_reel = score;
       }
@@ -468,18 +671,31 @@ async function lireHistorique() {
     const r = await pool.query(
       'SELECT * FROM pronostics ORDER BY cree_le DESC LIMIT 200'
     );
+
     return r.rows;
   }
 
   return Array.from(historiqueMemoire.values())
-    .sort((a, b) => new Date(b.match_date) - new Date(a.match_date))
+    .sort(
+      (a, b) =>
+        new Date(b.match_date) - new Date(a.match_date)
+    )
     .slice(0, 200);
 }
 
 function resumeHistorique(items) {
-  const gagnes = items.filter(x => x.statut === 'GAGNE').length;
-  const perdus = items.filter(x => x.statut === 'PERDU').length;
-  const enAttente = items.filter(x => x.statut === 'EN_ATTENTE').length;
+  const gagnes = items.filter(
+    x => x.statut === 'GAGNE'
+  ).length;
+
+  const perdus = items.filter(
+    x => x.statut === 'PERDU'
+  ).length;
+
+  const enAttente = items.filter(
+    x => x.statut === 'EN_ATTENTE'
+  ).length;
+
   const termines = gagnes + perdus;
 
   return {
@@ -495,13 +711,16 @@ function resumeHistorique(items) {
 
 function reponseErreur(res, error) {
   console.error(error);
+
   res.status(error.status || 500).json({
     succes: false,
     erreur: error.message || 'Erreur serveur.'
   });
-}
-  app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    }
+app.get('/', (req, res) => {
+  res.sendFile(
+    path.join(__dirname, 'public', 'index.html')
+  );
 });
 
 app.get('/sante', (req, res) => {
@@ -556,16 +775,21 @@ app.post('/api/analyse', async (req, res) => {
     res.json({
       succes: true,
       version: '3.0',
+
       match: {
         domicile: domicile || 'Équipe domicile',
         exterieur: exterieur || 'Équipe extérieure'
       },
+
       forme: {
         domicile: fd,
         exterieur: fe
       },
+
       estimation,
-      avertissement: 'Modèle statistique expérimental. Probabilités non validées par un backtest.'
+
+      avertissement:
+        'Modèle statistique expérimental. Probabilités non validées par un backtest.'
     });
   } catch (error) {
     reponseErreur(res, error);
@@ -576,26 +800,39 @@ app.get('/api/pronostics-auto', async (req, res) => {
   try {
     const data = await obtenirMatchs();
 
+    // Limitation à 5 matchs pour réduire les appels API.
     const prochains = data.matchs.filter(m =>
-      m.statut === 'SCHEDULED' || m.statut === 'TIMED'
-    ).slice(0, 15);
+      m.statut === 'SCHEDULED' ||
+      m.statut === 'TIMED'
+    ).slice(0, 5);
 
     const pronostics = [];
 
     for (const match of prochains) {
       try {
-        const [fd, fe] = await Promise.all([
-          obtenirForme(match.id_domicile),
-          obtenirForme(match.id_exterieur)
-        ]);
+        // Les appels sont espacés par le limiteur API.
+        const fd = await obtenirForme(
+          match.id_domicile
+        );
 
-        if (fd.matchs_joues < 5 || fe.matchs_joues < 5) continue;
+        const fe = await obtenirForme(
+          match.id_exterieur
+        );
+
+        if (
+          fd.matchs_joues < 5 ||
+          fe.matchs_joues < 5
+        ) {
+          continue;
+        }
 
         const estimation = calculerEstimation(fd, fe);
 
         const choix = construireChoix(estimation)
           .filter(x => x.probabilite >= 70)
-          .sort((a, b) => b.probabilite - a.probabilite);
+          .sort(
+            (a, b) => b.probabilite - a.probabilite
+          );
 
         if (!choix.length) continue;
 
@@ -617,23 +854,36 @@ app.get('/api/pronostics-auto', async (req, res) => {
         };
 
         pronostics.push(item);
+
         await enregistrerPronostic(item);
+
       } catch (errorMatch) {
-        console.error('Match ignoré :', match.id, errorMatch.message);
+        console.error(
+          'Match ignoré :',
+          match.id,
+          errorMatch.message
+        );
       }
     }
 
-    pronostics.sort((a, b) => b.probabilite - a.probabilite);
+    pronostics.sort(
+      (a, b) => b.probabilite - a.probabilite
+    );
 
     res.json({
       succes: true,
       version: '3.0',
       pronostics: pronostics.slice(0, 10),
-      nombre_pronostics: Math.min(pronostics.length, 10),
+      nombre_pronostics: Math.min(
+        pronostics.length,
+        10
+      ),
       matchs_examines: prochains.length,
       seuil_minimum: 70,
-      avertissement: 'Estimations expérimentales. Elles ne sont ni des cotes ni des garanties.'
+      avertissement:
+        'Estimations expérimentales. Elles ne sont ni des cotes ni des garanties.'
     });
+
   } catch (error) {
     reponseErreur(res, error);
   }
@@ -642,6 +892,7 @@ app.get('/api/pronostics-auto', async (req, res) => {
 app.get('/api/historique', async (req, res) => {
   try {
     const data = await obtenirMatchs();
+
     await actualiserHistorique(data.matchs);
 
     const items = await lireHistorique();
@@ -649,12 +900,15 @@ app.get('/api/historique', async (req, res) => {
     res.json({
       succes: true,
       version: '3.0',
+
       stockage: pool && basePrete
         ? 'POSTGRESQL'
         : 'MEMOIRE_TEMPORAIRE',
+
       bilan: resumeHistorique(items),
       historique: items
     });
+
   } catch (error) {
     reponseErreur(res, error);
   }
@@ -671,15 +925,23 @@ async function demarrer() {
   if (pool) {
     try {
       await initialiserBase();
+
       console.log('Historique PostgreSQL prêt.');
+
     } catch (error) {
-      console.error('PostgreSQL indisponible :', error.message);
+      console.error(
+        'PostgreSQL indisponible :',
+        error.message
+      );
+
       basePrete = false;
     }
   }
 
   app.listen(PORT, () => {
-    console.log(`ROSSO PRONO V3 démarré sur le port ${PORT}`);
+    console.log(
+      `ROSSO PRONO V3 démarré sur le port ${PORT}`
+    );
 
     let surveillanceEnCours = false;
 
@@ -690,20 +952,32 @@ async function demarrer() {
 
       try {
         const data = await obtenirMatchs();
+
         await actualiserHistorique(data.matchs);
-        console.log('Résultats et historique vérifiés.');
+
+        console.log(
+          'Résultats et historique vérifiés.'
+        );
+
       } catch (error) {
         console.error(
           'Surveillance des résultats :',
           error.message
         );
+
       } finally {
         surveillanceEnCours = false;
       }
     };
 
+    // Première vérification au démarrage.
     surveillerResultats();
-    setInterval(surveillerResultats, 10 * 60 * 1000);
+
+    // Vérification toutes les 30 minutes.
+    setInterval(
+      surveillerResultats,
+      30 * 60 * 1000
+    );
   });
 }
 
