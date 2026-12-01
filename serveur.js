@@ -665,7 +665,62 @@ async function actualiserHistorique(matchs) {
     }
   }
 }
+async function obtenirMatchsTerminesEnAttente() {
+  const aujourdHui = dateISO(new Date());
+  let ids = [];
 
+  if (pool && basePrete) {
+    const resultat = await pool.query(`
+      SELECT match_id
+      FROM pronostics
+      WHERE statut = 'EN_ATTENTE'
+      AND match_date < $1::date
+      GROUP BY match_id
+      ORDER BY MIN(match_date) ASC
+      LIMIT 10
+    `, [aujourdHui]);
+
+    ids = resultat.rows.map(row => row.match_id);
+
+  } else {
+    ids = Array.from(historiqueMemoire.values())
+      .filter(item =>
+        item.statut === 'EN_ATTENTE' &&
+        item.match_date &&
+        dateISO(new Date(item.match_date)) < aujourdHui
+      )
+      .map(item => item.match_id)
+      .filter((id, index, liste) =>
+        liste.indexOf(id) === index
+      )
+      .slice(0, 10);
+  }
+
+  const matchsTermines = [];
+
+  for (const id of ids) {
+    try {
+      const data = await footballData(`/matches/${id}`);
+      const match = normaliserMatch(data);
+
+      if (
+        match.statut === 'FINISHED' &&
+        match.score_domicile != null &&
+        match.score_exterieur != null
+      ) {
+        matchsTermines.push(match);
+      }
+
+    } catch (error) {
+      console.warn(
+        `Vérification du match ${id} impossible :`,
+        error.message
+      );
+    }
+  }
+
+  return matchsTermines;
+}
 async function lireHistorique() {
   if (pool && basePrete) {
     const r = await pool.query(
