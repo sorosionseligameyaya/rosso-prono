@@ -1033,13 +1033,16 @@ async function demarrer() {
       surveillanceEnCours = true;
 
       try {
-        const data = await obtenirMatchs();
+      const data = await obtenirMatchs();
 
-        await actualiserHistorique(data.matchs);
+await actualiserHistorique(data.matchs);
 
-        console.log(
-          'Résultats et historique vérifiés.'
-        );
+const anciensMatchs = await obtenirMatchsTerminesEnAttente();
+await actualiserHistorique(anciensMatchs);
+
+console.log(
+  'Résultats et historique vérifiés.'
+);
 
       } catch (error) {
         console.error(
