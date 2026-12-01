@@ -818,13 +818,12 @@ app.get('/api/pronostics-auto', async (req, res) => {
         const fe = await obtenirForme(
           match.id_exterieur
         );
-
-        if (
-          fd.matchs_joues < 5 ||
-          fe.matchs_joues < 5
-        ) {
-          continue;
-        }
+       if (
+  fd.matchs_joues < 8 ||
+  fe.matchs_joues < 8
+) {
+  continue;
+       }
 
         const estimation = calculerEstimation(fd, fe);
 
