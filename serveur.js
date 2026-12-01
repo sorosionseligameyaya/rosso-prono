@@ -975,8 +975,6 @@ app.get('/api/historique', async (req, res) => {
   try {
     const data = await obtenirMatchs();
 await actualiserHistorique(data.matchs);
-const data = await obtenirMatchs();
-await actualiserHistorique(data.matchs);
 
 const anciensMatchs = await obtenirMatchsTerminesEnAttente();
 await actualiserHistorique(anciensMatchs);
