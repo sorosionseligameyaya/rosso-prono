@@ -895,7 +895,18 @@ app.get('/api/pronostics-auto', async (req, res) => {
         10
       ),
       matchs_examines: prochains.length,
-      seuil_minimum: 70,
+            seuil_minimum: 65,
+      matchs_minimum_par_equipe: 8,
+      seuils_marches: {
+        plus_de_1_5: 78,
+        plus_de_2_5: 72,
+        moins_de_2_5: 72,
+        btts: 72,
+        double_chance_1x_x2: 80,
+        double_chance_12: 75,
+        victoire_domicile_exterieur: 65,
+        match_nul: 40
+      },
       avertissement:
         'Estimations expérimentales. Elles ne sont ni des cotes ni des garanties.'
     });
