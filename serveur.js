@@ -826,13 +826,30 @@ app.get('/api/pronostics-auto', async (req, res) => {
        }
 
         const estimation = calculerEstimation(fd, fe);
+        // Seuils de filtrage prudents par marché.
+        // Ces seuils ne sont pas encore validés par un historique statistique.
+        const seuilsMarches = {
+          PLUS_1_5: 78,
+          PLUS_2_5: 72,
+          MOINS_2_5: 72,
+          BTTS_OUI: 72,
+          BTTS_NON: 72,
+          DOUBLE_CHANCE_1X: 80,
+          DOUBLE_CHANCE_X2: 80,
+          DOUBLE_CHANCE_12: 75,
+          VICTOIRE_1: 65,
+          VICTOIRE_2: 65,
+          NUL: 40
+        };
 
         const choix = construireChoix(estimation)
-          .filter(x => x.probabilite >= 70)
+          .filter(x =>
+            Number.isFinite(x.probabilite) &&
+            x.probabilite >= (seuilsMarches[x.marche] ?? 101)
+          )
           .sort(
             (a, b) => b.probabilite - a.probabilite
           );
-
         if (!choix.length) continue;
 
         const meilleur = choix[0];
