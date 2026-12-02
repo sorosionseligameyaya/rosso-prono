@@ -1,779 +1,384 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111111">
-<title>ROSSO PRONO</title>
-
+<title>ROSSO PRONO V3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
-header{background:#191919;padding:18px 16px;border-bottom:2px solid #e32636}
+header{background:#191919;padding:18px 15px;border-bottom:2px solid #e32636}
 .logo{font-size:25px;font-weight:900;letter-spacing:1px}
 .logo span{color:#e32636}
-header p{color:#aaa;font-size:12px;margin:5px 0 0}
-main{padding:18px 14px 100px;max-width:900px;margin:auto}
-h2{font-size:21px;margin:10px 0}
-h3{font-size:16px}
-p{line-height:1.5}
-.muted{color:#999;font-size:13px}
-.hero{background:linear-gradient(135deg,#351015,#171717);padding:22px;border-radius:14px;border:1px solid #542027}
-.hero h1{font-size:25px;margin:0 0 8px}
-.red{color:#ff3548}
-.status{display:inline-block;background:#292929;padding:7px 10px;border-radius:20px;color:#ffb3ba;font-size:11px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
-.card{background:#1c1c1c;padding:16px;border:1px solid #303030;border-radius:12px}
-.card strong{font-size:19px}
-.card p{margin:7px 0 0;color:#aaa;font-size:12px}
-.section{margin-top:25px}
-.panel{background:#1c1c1c;border:1px solid #303030;border-radius:12px;padding:17px;margin-top:12px}
-button{background:#e32636;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
-button:active{opacity:.8}
-button:disabled{opacity:.55;cursor:not-allowed}
-.secondary{background:#292929}
-nav{position:fixed;bottom:0;left:0;right:0;background:#191919;border-top:1px solid #383838;display:flex;overflow-x:auto;padding:9px 4px;z-index:10}
-nav button{background:transparent;color:#aaa;min-width:75px;padding:9px 5px;font-size:11px}
-nav button.active{color:#ff3548;background:#302024}
+header p{color:#aaa;font-size:12px;margin:6px 0 0}
+nav{display:flex;gap:8px;padding:10px;background:#181818;overflow-x:auto;position:sticky;top:0;z-index:10}
+nav button{background:#292929;color:#ddd;border:0;padding:10px 13px;border-radius:8px;white-space:nowrap}
+nav button.active{background:#e32636;color:white}
+main{padding:14px;max-width:900px;margin:auto}
 .page{display:none}
 .page.active{display:block}
-.empty{text-align:center;padding:25px 12px;color:#aaa}
-.empty .symbol{font-size:30px;margin-bottom:8px}
-footer{text-align:center;color:#777;font-size:11px;margin:30px 0}
-.match-card{background:#1c1c1c;border:1px solid #303030;border-radius:12px;padding:14px;margin-top:12px}
-.match-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-.competition{color:#ff6876;font-size:12px;font-weight:bold}
-.match-date{color:#aaa;font-size:11px}
-.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:16px}
-.team{text-align:center;min-width:0}
-.team img{width:38px;height:38px;object-fit:contain;display:block;margin:0 auto 8px}
-.team-name{font-size:13px;font-weight:bold;overflow-wrap:anywhere}
-.match-score{font-size:20px;font-weight:900;white-space:nowrap}
-.match-status{font-size:10px;color:#aaa;text-align:center;margin-top:12px}
-.loading{text-align:center;color:#aaa;padding:25px}
-.error{color:#ff6876}
-.analyse-resultat{margin-top:12px}
-.analyse-resultat .panel{margin-top:12px}
-.market-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-.market{background:#292020;border:1px solid #493035;border-radius:10px;padding:12px}
-.market span{display:block;color:#aaa;font-size:12px;margin-bottom:7px}
-.market strong{font-size:21px;color:#ff6876}
-.market small{color:#aaa;font-size:11px}
-.selection{border-left:3px solid #e32636}
-.warning{color:#ffb3ba;font-size:12px}
-.btn-analyser{margin-top:14px;width:100%}
-hr{border:0;border-top:1px solid #383838;margin:16px 0}
-@media(min-width:650px){
-.grid{grid-template-columns:repeat(3,1fr)}
-.match-card{padding:18px}
-.market-grid{grid-template-columns:repeat(3,1fr)}
+h2{font-size:20px;margin:8px 0 14px}
+h3{font-size:16px;margin:0 0 10px}
+p{line-height:1.5}
+.muted{color:#aaa;font-size:13px}
+.card{background:#1b1b1b;border:1px solid #303030;border-radius:12px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#242424;padding:13px;border-radius:10px}
+.stat strong{display:block;font-size:23px;color:#e32636;margin-top:6px}
+button,.btn{cursor:pointer;border:0;border-radius:8px;padding:11px 14px;background:#e32636;color:white;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#333;color:#fff}
+input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #444;background:#252525;color:#fff;margin:6px 0 12px}
+.match{background:#242424;border-radius:10px;padding:13px;margin:10px 0}
+.teams{font-weight:bold;font-size:15px;margin:8px 0}
+.meta{font-size:12px;color:#aaa}
+.prob{color:#63d98b;font-weight:bold}
+.red{color:#e32636}
+.tag{display:inline-block;background:#333;padding:5px 8px;border-radius:6px;font-size:11px;margin:3px}
+.result{border-left:3px solid #e32636;padding-left:10px;margin:12px 0}
+.status{font-weight:bold}
+.win{color:#63d98b}
+.loss{color:#ff6464}
+.pending{color:#ffc857}
+.empty{color:#aaa;text-align:center;padding:20px}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:480px){
+ main{padding:10px}
+ .grid{gap:7px}
+ .stat{padding:10px}
+ .stat strong{font-size:20px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="logo">ROSSO <span>PRONO</span></div>
   <p>LA PRÉCISION AVANT LE HASARD.</p>
 </header>
 
+<nav>
+  <button class="active" onclick="ouvrirPage('accueil',this)">Accueil</button>
+  <button onclick="ouvrirPage('matchs',this)">Matchs</button>
+  <button onclick="ouvrirPage('analyse',this)">Analyse</button>
+  <button onclick="ouvrirPage('pronostics',this)">Pronostics</button>
+  <button onclick="ouvrirPage('coupons',this)">Coupons</button>
+  <button onclick="ouvrirPage('stats',this)">Statistiques</button>
+  <button onclick="ouvrirPage('profil',this)">Profil</button>
+</nav>
+
 <main>
-
 <section id="accueil" class="page active">
-  <div class="hero">
-    <span class="status" id="etat-plateforme">● CONNEXION EN COURS</span>
-    <h1>Bienvenue sur <span class="red">ROSSO PRONO</span></h1>
-    <p>Le football analysé avec méthode, données et intelligence.</p>
-    <button onclick="ouvrir('analyse')">Découvrir l'analyse IA</button>
-  </div>
-
-  <div class="section">
-    <h2>Tableau de bord</h2>
+  <h2>Bienvenue sur ROSSO PRONO</h2>
+  <p class="muted">Analyse football et estimations statistiques.</p>
+  <div class="card">
+    <h3>Tableau de bord</h3>
     <div class="grid">
-      <div class="card"><strong>⚽ Matchs</strong><p id="nombre-accueil">Chargement des matchs...</p></div>
-      <div class="card"><strong>🧠 Analyse IA</strong><p>Étude des performances</p></div>
-      <div class="card"><strong>🎯 Pronostics</strong><p>Prévisions argumentées</p></div>
-      <div class="card"><strong>🎟️ Coupons</strong><p>Compositions de sélections</p></div>
-      <div class="card"><strong>📊 Statistiques</strong><p>Résultats et performances</p></div>
-      <div class="card"><strong>👑 VIP</strong><p>Espace premium à venir</p></div>
+      <div class="stat">Matchs disponibles<strong id="total-matchs">--</strong></div>
+      <div class="stat">Pronostics<strong id="total-pronos">--</strong></div>
     </div>
+    <p id="etat-api" class="muted">Connexion en cours...</p>
+    <button onclick="chargerTout()">Actualiser l'application</button>
   </div>
-
-  <div class="panel">
-    <h3>État des données football</h3>
-    <p class="muted" id="etat-donnees">Vérification de la connexion aux données football...</p>
-    <span class="status" id="badge-donnees">Connexion en cours</span>
-  </div>
-
-  <div class="panel">
-    <h3>Prochains matchs</h3>
-    <div id="accueil-matchs" class="loading">Chargement...</div>
-    <button class="secondary" onclick="ouvrir('matchs')">Voir tous les matchs</button>
+  <div class="card">
+    <h3>Notre engagement</h3>
+    <p class="muted">Les analyses reposent sur les données disponibles. Les probabilités sont des estimations expérimentales, pas des garanties de résultat.</p>
   </div>
 </section>
 
 <section id="matchs" class="page">
-  <h2>⚽ Matchs</h2>
-  <p class="muted">Rencontres récupérées depuis notre fournisseur de données.</p>
-  <div class="panel">
-    <p id="periode-matchs" class="muted">Chargement de la période...</p>
-    <button onclick="chargerMatchs()">↻ Actualiser les matchs</button>
-    <div id="liste-matchs">
-      <div class="loading">Chargement des matchs...</div>
-    </div>
-  </div>
+  <h2>⚽ Matchs à venir</h2>
+  <p class="muted">Rencontres disponibles pour les prochains jours.</p>
+  <button onclick="chargerMatchs()">Actualiser les matchs</button>
+  <div id="liste-matchs"><p class="empty">Chargement des matchs...</p></div>
 </section>
 
 <section id="analyse" class="page">
-  <h2>🧠 Analyse IA</h2>
-  <p class="muted">Analyse des équipes, de la forme et des statistiques.</p>
-  <div class="panel">
-    <h3>Moteur d'analyse ROSSO</h3>
-    <p class="muted">Les analyses sont réalisées à partir des données récentes disponibles.</p>
-    <span class="status">Moteur connecté</span>
+  <h2>📊 Analyse d'un match</h2>
+  <p class="muted">Choisis une rencontre dans la liste des matchs pour lancer l'analyse.</p>
+  <div class="card">
+    <label for="equipe-d">Identifiant équipe domicile</label>
+    <input id="equipe-d" type="number" placeholder="Ex : 86">
+    <label for="equipe-e">Identifiant équipe extérieure</label>
+    <input id="equipe-e" type="number" placeholder="Ex : 81">
+    <label for="nom-d">Nom équipe domicile</label>
+    <input id="nom-d" placeholder="Équipe domicile">
+    <label for="nom-e">Nom équipe extérieure</label>
+    <input id="nom-e" placeholder="Équipe extérieure">
+    <button onclick="lancerAnalyse()">Lancer l'analyse</button>
   </div>
-  <div class="panel">
-    <h3>Nos critères d'analyse</h3>
-    <p>• Forme des équipes</p>
-    <p>• Buts marqués et encaissés</p>
-    <p>• Performances récentes</p>
-    <p>• Probabilités des marchés</p>
-    <p>• Risques et limites des prévisions</p>
-  </div>
+  <div id="resultat-analyse"></div>
 </section>
 
 <section id="pronostics" class="page">
   <h2>🎯 Pronostics automatiques</h2>
-  <p class="muted">Prévisions issues des données et du modèle statistique ROSSO.</p>
-  <button onclick="chargerPronosticsAuto()">↻ Actualiser les pronostics</button>
-  <div id="pronostics-contenu">
-    <div class="panel empty">Ouvre cette page pour charger les pronostics.</div>
-  </div>
+  <p class="muted">Sélections issues du modèle statistique et des seuils configurés sur le serveur.</p>
+  <button onclick="chargerPronostics()">Générer les pronostics</button>
+  <div id="liste-pronostics"><p class="empty">Appuie sur le bouton pour commencer.</p></div>
 </section>
 
 <section id="coupons" class="page">
-  <h2>🎟️ Coupons automatiques</h2>
-  <p class="muted">Sélections statistiques proposées par ROSSO PRONO.</p>
-  <button onclick="chargerCouponAuto()">↻ Actualiser le coupon</button>
-  <div id="coupons-contenu">
-    <div class="panel empty">Ouvre cette page pour charger le coupon.</div>
-  </div>
+  <h2>🎟️ Création de coupon</h2>
+  <p class="muted">Les sélections proviennent des pronostics automatiques disponibles.</p>
+  <button onclick="genererCoupon()">Générer un coupon</button>
+  <div id="coupon-contenu"></div>
+  <button class="secondary" onclick="copierCoupon()">Copier le coupon</button>
 </section>
 
-<section id="live" class="page">
-  <h2>🔴 Scores en direct</h2>
-  <div class="panel empty">
-    <div class="symbol">🔴</div>
-    <strong>Live non connecté</strong>
-    <p>Les scores en direct seront disponibles après intégration d'une source fiable.</p>
-  </div>
-</section>
 <section id="stats" class="page">
   <h2>📊 Statistiques ROSSO PRONO</h2>
   <p class="muted">Bilan calculé à partir des pronostics enregistrés et de leurs résultats vérifiés.</p>
-
   <button onclick="chargerHistorique()">↻ Actualiser les statistiques</button>
-
   <div class="grid">
-    <div class="card">
-      <strong id="stats-total">—</strong>
-      <p>Pronostics enregistrés</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-gagnes">—</strong>
-      <p>Pronostics gagnés</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-perdus">—</strong>
-      <p>Pronostics perdus</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-attente">—</strong>
-      <p>En attente</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-taux">—</strong>
-      <p>Taux de réussite</p>
-    </div>
+    <div class="stat">Total<strong id="stat-total">0</strong></div>
+    <div class="stat">Gagnés<strong id="stat-gagnes">0</strong></div>
+    <div class="stat">Perdus<strong id="stat-perdus">0</strong></div>
+    <div class="stat">En attente<strong id="stat-attente">0</strong></div>
   </div>
-
-  <div class="panel">
-    <h3>📋 Historique des pronostics</h3>
-    <div id="historique-contenu">
-      <p class="loading">Chargement de l'historique...</p>
-    </div>
+  <div class="card">
+    <h3>Taux de réussite</h3>
+    <strong id="stat-taux" class="red">Non disponible</strong>
+    <p id="stat-stockage" class="muted">Stockage : vérification...</p>
   </div>
-
-  <p class="warning">
-    Le taux de réussite concerne uniquement les pronostics terminés.
-    Les pronostics en attente ne sont pas comptabilisés.
-  </p>
-</section>
-</section>
-    <div class="card">
-      <strong id="stats-gagnes">—</strong>
-      <p>Pronostics gagnés</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-perdus">—</strong>
-      <p>Pronostics perdus</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-attente">—</strong>
-      <p>En attente</p>
-    </div>
-
-    <div class="card">
-      <strong id="stats-taux">—</strong>
-      <p>Taux de réussite</p>
-    </div>
-  </div>
-
-  <div class="panel">
-    <h3>📋 Historique des pronostics</h3>
-    <div id="historique-contenu">
-      <p class="loading">Chargement de l'historique...</p>
-    </div>
-  </div>
-
-  <p class="warning">
-    Le taux de réussite concerne uniquement les pronostics terminés.
-    Les pronostics en attente ne sont pas comptabilisés.
-  </p>
-</section>
-<section id="vip" class="page">
-  <h2>👑 Espace VIP</h2>
-  <div class="panel">
-    <h3>ROSSO PRONO VIP</h3>
-    <p class="muted">Un espace premium avec analyses approfondies et suivi des performances sera développé ultérieurement.</p>
-    <span class="status">Bientôt disponible</span>
+  <div class="card">
+    <h3>Historique des pronostics</h3>
+    <div id="historique-contenu"><p class="empty">Aucun historique chargé.</p></div>
   </div>
 </section>
 
 <section id="profil" class="page">
   <h2>👤 Mon espace</h2>
-  <div class="panel">
+  <div class="card">
     <h3>Profil utilisateur</h3>
     <p class="muted">La création de compte et la gestion du profil seront ajoutées dans une prochaine version.</p>
-    <span class="status">En préparation</span>
+  </div>
+  <div class="card">
+    <h3>Version de l'application</h3>
+    <p>ROSSO PRONO V3.0</p>
+    <p class="muted">Application d'analyse football.</p>
   </div>
 </section>
-
-<footer>ROSSO PRONO © 2026 — La précision avant le hasard.</footer>
 </main>
 
-<nav>
-  <button class="active" onclick="ouvrir('accueil',this)">⌂<br>Accueil</button>
-  <button onclick="ouvrir('matchs',this)">⚽<br>Matchs</button>
-  <button onclick="ouvrir('analyse',this)">🧠<br>Analyse</button>
-  <button onclick="ouvrir('pronostics',this)">🎯<br>Pronos</button>
-  <button onclick="ouvrir('coupons',this)">🎟️<br>Coupons</button>
-  <button onclick="ouvrir('live',this)">🔴<br>Live</button>
-  <button onclick="ouvrir('stats',this)">📊<br>Stats</button>
-  <button onclick="ouvrir('vip',this)">👑<br>VIP</button>
-  <button onclick="ouvrir('profil',this)">👤<br>Profil</button>
-</nav>
-
+<footer>ROSSO PRONO V3 — La précision avant le hasard.</footer>
 <script>
-let matchs = [];
+let matchsApplication = [];
+let pronosticsApplication = [];
+let texteCoupon = '';
 
-function ouvrir(id, bouton) {
+function ouvrirPage(id, bouton) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (bouton) bouton.classList.add('active');
 
-  if (bouton) {
-    bouton.classList.add('active');
-  } else {
-    document.querySelectorAll('nav button').forEach(b => {
-      if (b.getAttribute('onclick').includes("'" + id + "'")) {
-        b.classList.add('active');
-      }
-    });
+  if (id === 'stats') chargerHistorique();
+}
+
+async function api(url, options = {}) {
+  const reponse = await fetch(url, options);
+  const data = await reponse.json();
+  if (!reponse.ok || data.succes === false) {
+    throw new Error(data.erreur || 'Erreur de communication avec le serveur.');
   }
+  return data;
+}
 
-  window.scrollTo(0,0);
-
-  if (id === 'matchs') chargerMatchs();
-  if (id === 'pronostics') chargerPronosticsAuto();
-  if (id === 'coupons') chargerCouponAuto();
+function dateLisible(date) {
+  if (!date) return 'Date non disponible';
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return 'Date non disponible';
+  return d.toLocaleString('fr-FR', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  });
 }
 
 function echapper(texte) {
   return String(texte ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#039;'
-  })[c]);
+    '&':'&amp;', '<':'&lt;', '>':'&gt;',
+    '"':'&quot;', "'":'&#039;'
+  }[c]));
 }
 
-function dateFr(date) {
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return 'Date inconnue';
+async function chargerMatchs() {
+  const zone = document.getElementById('liste-matchs');
+  zone.innerHTML = '<p class="empty">Chargement des matchs...</p>';
 
-  return d.toLocaleString('fr-FR', {
-    timeZone: 'Africa/Abidjan',
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit'
+  try {
+    const data = await api('/api/matchs');
+    matchsApplication = data.matchs || [];
+
+    document.getElementById('total-matchs').textContent = matchsApplication.length;
+
+    if (!matchsApplication.length) {
+      zone.innerHTML = '<p class="empty">Aucun match disponible pour le moment.</p>';
+      return;
+    }
+
+    zone.innerHTML = matchsApplication.map((m, i) => `
+      <div class="match">
+        <div class="meta">${echapper(m.competition)} · ${dateLisible(m.date)}</div>
+        <div class="teams">${echapper(m.domicile)} - ${echapper(m.exterieur)}</div>
+        <div class="meta">Statut : ${echapper(m.statut)}</div>
+        <button onclick="selectionnerMatch(${i})">Analyser ce match</button>
+      </div>
+    `).join('');
+
+  } catch (e) {
+    zone.innerHTML = `<p class="empty">${echapper(e.message)}</p>`;
+  }
+}
+
+function selectionnerMatch(index) {
+  const m = matchsApplication[index];
+  if (!m) return;
+
+  document.getElementById('equipe-d').value = m.id_domicile || '';
+  document.getElementById('equipe-e').value = m.id_exterieur || '';
+  document.getElementById('nom-d').value = m.domicile || '';
+  document.getElementById('nom-e').value = m.exterieur || '';
+
+  ouvrirPage('analyse', document.querySelectorAll('nav button')[2]);
+  lancerAnalyse();
+}
+
+async function lancerAnalyse() {
+  const idD = document.getElementById('equipe-d').value;
+  const idE = document.getElementById('equipe-e').value;
+  const domicile = document.getElementById('nom-d').value.trim();
+  const exterieur = document.getElementById('nom-e').value.trim();
+  const zone = document.getElementById('resultat-analyse');
+
+  if (!idD || !idE) {
+    zone.innerHTML = '<p class="empty">Sélectionne un match ou renseigne les deux identifiants des équipes.</p>';
+    return;
+  }
+
+  zone.innerHTML = '<p class="empty">Analyse en cours...</p>';
+
+  try {
+    const data = await api('/api/analyse', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        id_domicile: Number(idD),
+        id_exterieur: Number(idE),
+        domicile,
+        exterieur
+      })
+    });
+
+    const p = data.estimation.probabilites;
+    const m = data.estimation.marches;
+    const fD = data.forme.domicile;
+    const fE = data.forme.exterieur;
+
+    zone.innerHTML = `
+      <div class="card">
+        <h3>${echapper(data.match.domicile)} - ${echapper(data.match.exterieur)}</h3>
+        <p class="tag">${echapper(data.estimation.tendance)}</p>
+        <h3>Probabilités 1X2</h3>
+        <p>Domicile : <strong class="prob">${p.domicile}%</strong></p>
+        <p>Nul : <strong class="prob">${p.nul}%</strong></p>
+        <p>Extérieur : <strong class="prob">${p.exterieur}%</strong></p>
+        <h3>Marchés estimés</h3>
+        <p>Plus de 1,5 but : <strong>${m.plus_de_1_5}%</strong></p>
+        <p>Plus de 2,5 buts : <strong>${m.plus_de_2_5}%</strong></p>
+        <p>Moins de 2,5 buts : <strong>${m.moins_de_2_5}%</strong></p>
+        <p>BTTS Oui : <strong>${m.btts_oui}%</strong></p>
+        <p>BTTS Non : <strong>${m.btts_non}%</strong></p>
+        <p>Double chance 1X : <strong>${m.double_chance_1x}%</strong></p>
+        <p>Double chance X2 : <strong>${m.double_chance_x2}%</strong></p>
+        <p>Double chance 12 : <strong>${m.double_chance_12}%</strong></p>
+        <h3>Forme récente</h3>
+        <p>${echapper(data.match.domicile)} : ${fD.matchs_joues} matchs, ${fD.victoires} victoires, ${fD.nuls} nuls, ${fD.defaites} défaites.</p>
+        <p>${echapper(data.match.exterieur)} : ${fE.matchs_joues} matchs, ${fE.victoires} victoires, ${fE.nuls} nuls, ${fE.defaites} défaites.</p>
+        <h3>Score indicatif : <span class="red">${echapper(data.estimation.score_indicatif)}</span></h3>
+        <p class="muted">${echapper(data.avertissement)}</p>
+      </div>
+    `;
+
+  } catch (e) {
+    zone.innerHTML = `<p class="empty">${echapper(e.message)}</p>`;
+  }
+}
+
+async function chargerPronostics() {
+  const zone = document.getElementById('liste-pronostics');
+  zone.innerHTML = '<p class="empty">Recherche des pronostics...</p>';
+
+  try {
+    const data = await api('/api/pronostics-auto');
+    pronosticsApplication = data.pronostics || [];
+
+    document.getElementById('total-pronos').textContent = pronosticsApplication.length;
+
+    if (!pronosticsApplication.length) {
+      zone.innerHTML = '<p class="empty">Aucun pronostic ne satisfait actuellement les critères du modèle.</p>';
+      return;
+    }
+
+    zone.innerHTML = pronosticsApplication.map(p => `
+      <div class="match">
+        <div class="meta">${echapper(p.competition)} · ${dateLisible(p.date)}</div>
+        <div class="teams">${echapper(p.match)}</div>
+        <p>Sélection : <strong>${echapper(p.selection)}</strong></p>
+        <p>Estimation : <strong class="prob">${p.probabilite}%</strong></p>
+        <p>Score indicatif : ${echapper(p.score_indicatif)}</p>
+        <p class="muted">${echapper(p.tendance || '')}</p>
+      </div>
+    `).join('') + `<p class="muted">${echapper(data.avertissement || '')}</p>`;
+
+  } catch (e) {
+    zone.innerHTML = `<p class="empty">${echapper(e.message)}</p>`;
+  }
+}
+
+function genererCoupon() {
+  const zone = document.getElementById('coupon-contenu');
+
+  if (!pronosticsApplication.length) {
+    zone.innerHTML = '<p class="empty">Génère d’abord les pronostics automatiques.</p>';
+    return;
+  }
+
+  const choix = pronosticsApplication.slice(0, 5);
+  texteCoupon = 'ROSSO PRONO - COUPON INDICATIF\n\n';
+
+  choix.forEach((p, i) => {
+    texteCoupon += `${i + 1}. ${p.match}\n`;
+    texteCoupon += `Sélection : ${p.selection}\n`;
+    texteCoupon += `Estimation : ${p.probabilite}%\n\n`;
   });
-}
 
-function statutFr(statut) {
-  const statuts = {
-    TIMED: 'À venir',
-    SCHEDULED: 'Programmé',
-    IN_PLAY: 'En direct',
-    PAUSED: 'Mi-temps',
-    FINISHED: 'Terminé',
-    POSTPONED: 'Reporté',
-    CANCELLED: 'Annulé',
-    SUSPENDED: 'Suspendu'
-  };
+  texteCoupon += 'Estimations expérimentales. Aucun gain garanti.';
 
-  return statuts[statut] || statut || 'Non précisé';
-}
-
-function afficherMatch(match) {
-  const domicile = echapper(match.domicile || 'Équipe domicile');
-  const exterieur = echapper(match.exterieur || 'Équipe extérieure');
-
-  const logoD = match.logo_domicile
-    ? `<img src="${echapper(match.logo_domicile)}" alt="" onerror="this.style.display='none'">`
-    : '';
-
-  const logoE = match.logo_exterieur
-    ? `<img src="${echapper(match.logo_exterieur)}" alt="" onerror="this.style.display='none'">`
-    : '';
-
-  const scoreDisponible =
-    match.score_domicile !== null &&
-    match.score_domicile !== undefined &&
-    match.score_exterieur !== null &&
-    match.score_exterieur !== undefined;
-
-  const score = scoreDisponible
-    ? `${match.score_domicile} - ${match.score_exterieur}`
-    : 'VS';
-
-  return `
-    <div class="match-card">
-      <div class="match-top">
-        <span class="competition">${echapper(match.competition || 'Football')}</span>
-        <span class="match-date">${dateFr(match.date)}</span>
-      </div>
-
-      <div class="teams">
-        <div class="team">
-          ${logoD}
-          <div class="team-name">${domicile}</div>
+  zone.innerHTML = `
+    <div class="card">
+      ${choix.map((p, i) => `
+        <div class="result">
+          <strong>${i + 1}. ${echapper(p.match)}</strong>
+          <p>${echapper(p.selection)} — <span class="prob">${p.probabilite}%</span></p>
         </div>
-
-        <div class="match-score">${score}</div>
-
-        <div class="team">
-          ${logoE}
-          <div class="team-name">${exterieur}</div>
-        </div>
-      </div>
-
-      <div class="match-status">${statutFr(match.statut)}</div>
-
-      <button
-        class="btn-analyser"
-        onclick="analyserMatch(${Number(match.id_domicile) || 0}, ${Number(match.id_exterieur) || 0}, this)"
-        ${!match.id_domicile || !match.id_exterieur ? 'disabled' : ''}>
-        Analyser ce match
-      </button>
-
-      <div class="analyse-resultat"></div>
+      `).join('')}
+      <p class="muted">Coupon indicatif : les probabilités ne sont pas des cotes de bookmaker.</p>
     </div>
   `;
 }
 
-async function analyserMatch(idDomicile, idExterieur, bouton) {
-  const carte = bouton.closest('.match-card');
-  const resultat = carte.querySelector('.analyse-resultat');
-  const equipes = carte.querySelectorAll('.team-name');
-
-  if (!idDomicile || !idExterieur) {
-    resultat.innerHTML = '<p class="error">Identifiants des équipes indisponibles.</p>';
-    return;
-  }
-
-  bouton.disabled = true;
-  bouton.textContent = 'Analyse en cours...';
-  resultat.innerHTML = '<p class="loading">Étude des statistiques récentes...</p>';
-
-  try {
-    const response = await fetch('/api/analyse', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        id_domicile: idDomicile,
-        id_exterieur: idExterieur,
-        domicile: equipes[0]?.textContent || '',
-        exterieur: equipes[1]?.textContent || ''
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.succes) {
-      throw new Error(data.message || data.details || 'Analyse impossible');
-    }
-
-    const d = data.forme.domicile;
-    const e = data.forme.exterieur;
-    const p = data.estimation.probabilites;
-    const m = data.estimation.marches || {};
-
-    const pct = valeur =>
-      Number.isFinite(Number(valeur))
-        ? Number(valeur).toFixed(1) + '%'
-        : 'Indisponible';
-
-    resultat.innerHTML = `
-      <div class="panel">
-        <h3>📊 Résultats de l'analyse</h3>
-
-        <p><strong>${echapper(data.match.domicile)}</strong></p>
-        <p>${d.victoires} V • ${d.nuls} N • ${d.defaites} D</p>
-        <p>Buts marqués : ${d.buts_marques}</p>
-        <p>Buts encaissés : ${d.buts_encaisses}</p>
-
-        <hr>
-
-        <p><strong>${echapper(data.match.exterieur)}</strong></p>
-        <p>${e.victoires} V • ${e.nuls} N • ${e.defaites} D</p>
-        <p>Buts marqués : ${e.buts_marques}</p>
-        <p>Buts encaissés : ${e.buts_encaisses}</p>
-
-        <hr>
-
-        <h3>🎯 Résultat du match</h3>
-        <p>1 — Domicile : <strong>${pct(p.domicile)}</strong></p>
-        <p>X — Nul : <strong>${pct(p.nul)}</strong></p>
-        <p>2 — Extérieur : <strong>${pct(p.exterieur)}</strong></p>
-
-        <p>Score indicatif :
-        <strong>${echapper(data.estimation.score_indicatif)}</strong></p>
-
-        <p>Tendance :
-        <strong>${echapper(data.estimation.tendance)}</strong></p>
-
-        <hr>
-
-        <h3>⚽ Marchés de buts</h3>
-
-        <div class="market-grid">
-          <div class="market">
-            <span>Plus de 1,5 but</span>
-            <strong>${pct(m.plus_de_1_5)}</strong>
-            <small>2 buts ou plus</small>
-          </div>
-
-          <div class="market">
-            <span>Plus de 2,5 buts</span>
-            <strong>${pct(m.plus_de_2_5)}</strong>
-            <small>3 buts ou plus</small>
-          </div>
-
-          <div class="market">
-            <span>BTTS — Oui</span>
-            <strong>${pct(m.btts_oui)}</strong>
-            <small>Les deux équipes marquent</small>
-          </div>
-        </div>
-
-        <p class="muted">${echapper(data.avertissement)}</p>
-      </div>
-    `;
-
-  } catch (error) {
-    resultat.innerHTML =
-      `<p class="error">${echapper(error.message)}</p>`;
-  } finally {
-    bouton.disabled = false;
-    bouton.textContent = 'Analyser ce match';
-  }
-}
-
-async function chargerMatchs() {
-  const liste = document.getElementById('liste-matchs');
-
-  liste.innerHTML =
-    '<div class="loading">Chargement des matchs...</div>';
-
-  try {
-    const response = await fetch('/api/matchs');
-    const data = await response.json();
-
-    if (!response.ok || !data.succes) {
-      throw new Error(data.details || data.message || 'Erreur de récupération');
-    }
-
-    matchs = data.matchs || [];
-
-    document.getElementById('periode-matchs').textContent =
-      `Période : ${data.periode.debut} au ${data.periode.fin} — ${matchs.length} matchs`;
-
-    document.getElementById('nombre-accueil').textContent =
-      `${matchs.length} matchs disponibles`;
-
-    document.getElementById('etat-plateforme').textContent =
-      '● DONNÉES FOOTBALL CONNECTÉES';
-
-    document.getElementById('etat-donnees').textContent =
-      'La connexion au fournisseur de matchs fonctionne.';
-
-    document.getElementById('badge-donnees').textContent =
-      'Données connectées';
-
-    if (!matchs.length) {
-      liste.innerHTML = `
-        <div class="empty">
-          <div class="symbol">⚽</div>
-          <strong>Aucun match trouvé</strong>
-          <p>Aucune rencontre disponible sur cette période.</p>
-        </div>`;
-
-      document.getElementById('accueil-matchs').innerHTML =
-        '<p class="muted">Aucun match disponible.</p>';
-
-      return;
-    }
-
-    liste.innerHTML = matchs.map(afficherMatch).join('');
-
-    const prochains = matchs.filter(m =>
-      m.statut === 'TIMED' || m.statut === 'SCHEDULED'
-    ).slice(0, 3);
-
-    const selection = prochains.length
-      ? prochains
-      : matchs.slice(0, 3);
-
-    document.getElementById('accueil-matchs').innerHTML =
-      selection.map(afficherMatch).join('');
-
-  } catch (error) {
-    liste.innerHTML = `
-      <div class="empty">
-        <div class="symbol">⚠️</div>
-        <strong class="error">Impossible de charger les matchs</strong>
-        <p>${echapper(error.message)}</p>
-        <button onclick="chargerMatchs()">Réessayer</button>
-      </div>`;
-
-    document.getElementById('nombre-accueil').textContent =
-      'Données indisponibles';
-
-    document.getElementById('etat-donnees').textContent =
-      'Erreur lors de la récupération des matchs.';
-
-    document.getElementById('badge-donnees').textContent =
-      'Erreur de connexion';
-  }
-}
-
-async function chargerPronosticsAuto() {
-  const zone = document.getElementById('pronostics-contenu');
-
-  if (!zone) return;
-
-  zone.innerHTML =
-    '<div class="panel loading">Chargement des pronostics...</div>';
-
-  try {
-    const response = await fetch('/api/pronostics-auto');
-    const data = await response.json();
-
-    if (!response.ok || !data.succes) {
-      throw new Error(data.details || data.message || 'Chargement impossible');
-    }
-
-    if (!data.pronostics || !data.pronostics.length) {
-      zone.innerHTML = `
-        <div class="panel empty">
-          <div class="symbol">🎯</div>
-          <strong>Aucun pronostic retenu</strong>
-          <p>Les données disponibles ne permettent pas de retenir une sélection au seuil fixé.</p>
-        </div>`;
-      return;
-    }
-
-    zone.innerHTML = `
-      <div class="panel">
-        <h3>${data.nombre_pronostics} pronostic(s) retenu(s)</h3>
-        <p class="muted">${data.matchs_examines} matchs examinés</p>
-      </div>
-
-      ${data.pronostics.map(p => `
-        <div class="match-card selection">
-          <span class="competition">${echapper(p.competition || 'Football')}</span>
-          <h3>${echapper(p.match)}</h3>
-          <p class="match-date">${dateFr(p.date)}</p>
-          <p>Sélection : <strong>${echapper(p.selection)}</strong></p>
-          <p>Estimation du modèle :
-          <strong>${echapper(p.probabilite)}%</strong></p>
-          <p>Score indicatif :
-          <strong>${echapper(p.score_indicatif)}</strong></p>
-        </div>
-      `).join('')}
-
-      <div class="panel">
-        <p class="muted">${echapper(data.avertissement)}</p>
-      </div>
-    `;
-
-  } catch (error) {
-    zone.innerHTML = `
-      <div class="panel">
-        <p class="error">${echapper(error.message)}</p>
-        <button onclick="chargerPronosticsAuto()">Réessayer</button>
-      </div>`;
-  }
-}
-
-// Chargement du coupon automatique
-async function chargerCouponAuto() {
-  const zone = document.getElementById('coupons-contenu');
-
-  if (!zone) return;
-
-  zone.innerHTML =
-    '<div class="panel loading">Chargement du coupon...</div>';
-
-  try {
-    const response = await fetch('/api/pronostics-auto');
-    const data = await response.json();
-
-    if (!response.ok || !data.succes) {
-      throw new Error(
-        data.details || data.message || 'Chargement du coupon impossible'
-      );
-    }
-
-    if (!data.pronostics || data.pronostics.length === 0) {
-      zone.innerHTML = `
-        <div class="panel empty">
-          <div class="symbol">🎟️</div>
-          <strong>Aucun coupon disponible</strong>
-          <p>Aucune sélection suffisamment fiable n'a été retenue.</p>
-        </div>`;
-      return;
-    }
-
-    const selections = data.pronostics.slice(0, 5);
-
-    zone.innerHTML = `
-      <div class="panel">
-        <h3>🎟️ COUPON ROSSO PRONO</h3>
-        <span class="status">Sélections statistiques</span>
-
-        <p class="muted">
-          ${selections.length} sélection(s) retenue(s)
-        </p>
-      </div>
-
-      ${selections.map((p, index) => `
-        <div class="match-card selection">
-          <span class="competition">
-            SÉLECTION ${index + 1}
-          </span>
-
-          <h3>${echapper(p.match)}</h3>
-
-          <p class="match-date">
-            ${dateFr(p.date)}
-          </p>
-
-          <p>
-            Pronostic :
-            <strong>${echapper(p.selection)}</strong>
-          </p>
-
-          <p>
-            Estimation :
-            <strong>${echapper(p.probabilite)}%</strong>
-          </p>
-
-          <p>
-            Score indicatif :
-            <strong>${echapper(p.score_indicatif)}</strong>
-          </p>
-        </div>
-      `).join('')}
-
-      <div class="panel">
-        <h3>📊 Bilan du coupon</h3>
-        <p>Nombre de sélections : ${selections.length}</p>
-        <p>Matchs examinés : ${Number(data.matchs_examines) || 0}</p>
-        <p class="warning">
-          Attention : les estimations ne garantissent pas les résultats.
-        </p>
-        <p class="muted">
-          ${echapper(data.avertissement || 'Les pronostics reposent sur les données disponibles.')}
-        </p>
-        <button class="secondary" onclick="copierCoupon()">
-          Copier le coupon
-        </button>
-      </div>
-    `;
-
-    window.dernierCoupon = selections;
-
-  } catch (error) {
-    zone.innerHTML = `
-      <div class="panel">
-        <h3 class="error">Erreur de chargement</h3>
-        <p>${echapper(error.message)}</p>
-        <button onclick="chargerCouponAuto()">Réessayer</button>
-      </div>
-    `;
-  }
-}
-
-// Copier le coupon
 async function copierCoupon() {
-  const selections = window.dernierCoupon || [];
-
-  if (!selections.length) {
-    alert('Aucun coupon à copier.');
+  if (!texteCoupon) {
+    alert('Génère d’abord un coupon.');
     return;
   }
 
-  const texte = [
-    'ROSSO PRONO',
-    'COUPON AUTOMATIQUE',
-    '',
-    ...selections.map((p, i) =>
-      `${i + 1}. ${p.match}\nPronostic : ${p.selection}\nEstimation : ${p.probabilite}%`
-    ),
-    '',
-    'La précision avant le hasard.'
-  ].join('\n');
-
   try {
-    await navigator.clipboard.writeText(texte);
-    alert('Coupon copié avec succès !');
-  } catch (error) {
+    await navigator.clipboard.writeText(texteCoupon);
+    alert('Coupon copié.');
+  } catch (e) {
     const zone = document.createElement('textarea');
-    zone.value = texte;
+    zone.value = texteCoupon;
     document.body.appendChild(zone);
     zone.select();
     document.execCommand('copy');
@@ -782,9 +387,74 @@ async function copierCoupon() {
   }
 }
 
-// Chargement initial de l'application
-chargerMatchs();
+async function chargerHistorique() {
+  const zone = document.getElementById('historique-contenu');
+  zone.innerHTML = '<p class="empty">Chargement de l’historique...</p>';
 
+  try {
+    const data = await api('/api/historique');
+    const b = data.bilan || {};
+
+    document.getElementById('stat-total').textContent = b.total ?? 0;
+    document.getElementById('stat-gagnes').textContent = b.gagnes ?? 0;
+    document.getElementById('stat-perdus').textContent = b.perdus ?? 0;
+    document.getElementById('stat-attente').textContent = b.en_attente ?? 0;
+
+    document.getElementById('stat-taux').textContent =
+      b.taux_reussite == null ? 'Pas encore calculable' : b.taux_reussite + ' %';
+
+    document.getElementById('stat-stockage').textContent =
+      'Stockage : ' + (data.stockage || data.stockage_historique || 'Non précisé');
+
+    const historique = data.historique || [];
+
+    if (!historique.length) {
+      zone.innerHTML = '<p class="empty">Aucun pronostic enregistré pour le moment.</p>';
+      return;
+    }
+
+    zone.innerHTML = historique.map(item => {
+      let classe = 'pending';
+      if (item.statut === 'GAGNE') classe = 'win';
+      if (item.statut === 'PERDU') classe = 'loss';
+
+      return `
+        <div class="result">
+          <strong>${echapper(item.match_name || item.match)}</strong>
+          <p>${echapper(item.selection)} — ${echapper(item.marche)}</p>
+          <p>Probabilité estimée : ${echapper(item.probabilite)}%</p>
+          <p>Score réel : ${echapper(item.score_reel || 'En attente')}</p>
+          <p class="status ${classe}">${echapper(item.statut || 'EN_ATTENTE')}</p>
+        </div>
+      `;
+    }).join('');
+
+  } catch (e) {
+    zone.innerHTML = `<p class="empty">${echapper(e.message)}</p>`;
+    document.getElementById('stat-stockage').textContent = 'Historique indisponible.';
+  }
+}
+
+async function chargerTout() {
+  await chargerMatchs();
+  await chargerHistorique();
+}
+
+async function verifierServeur() {
+  const zone = document.getElementById('etat-api');
+
+  try {
+    const data = await api('/sante');
+    zone.textContent = data.message + ' | API football : ' +
+      (data.api_configuree ? 'configurée' : 'non configurée') +
+      ' | Stockage : ' + data.stockage_historique;
+  } catch (e) {
+    zone.textContent = 'Serveur indisponible : ' + e.message;
+  }
+}
+
+chargerTout();
+verifierServeur();
 </script>
 </body>
 </html>
