@@ -901,8 +901,7 @@ app.get('/api/pronostics-auto', async (req, res) => {
     const pronostics = [];
 
     for (const match of prochains) {
-      try {
-        // Les appels sont espacés par le limiteur API.
+      
         const fd = await obtenirForme(
           match.id_domicile
         );
