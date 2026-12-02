@@ -961,18 +961,11 @@ app.get('/api/pronostics-auto', async (req, res) => {
           matchs_forme_exterieur: fe.matchs_joues
         };
 
-        pronostics.push(item);
+        const enregistre = await enregistrerPronostic(item);
 
-        await enregistrerPronostic(item);
+if (!enregistre) continue;
 
-      } catch (errorMatch) {
-        console.error(
-          'Match ignoré :',
-          match.id,
-          errorMatch.message
-        );
-      }
-    }
+pronostics.push(item);
 
     pronostics.sort(
       (a, b) => b.probabilite - a.probabilite
