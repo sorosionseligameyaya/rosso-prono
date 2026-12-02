@@ -535,32 +535,69 @@ async function enregistrerPronostic(item) {
   };
 
   if (pool && basePrete) {
-    await pool.query(`
-      INSERT INTO pronostics
-      (match_id, match_name, competition, match_date,
-       selection, marche, probabilite, score_indicatif)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-      ON CONFLICT (match_id, marche) DO NOTHING
-    `, [
-      row.match_id,
-      row.match_name,
-      row.competition,
-      row.match_date,
-      row.selection,
-      row.marche,
-      row.probabilite,
-      row.score_indicatif
-    ]);
-  } else {
-    historiqueMemoire.set(
-      `${row.match_id}-${row.marche}`,
-      {
-        ...row,
-        statut: 'EN_ATTENTE',
-        score_reel: null
+    const client = await pool.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      await client.query(
+        'SELECT pg_advisory_xact_lock($1::bigint)',
+        [row.match_id]
+      );
+
+      const existant = await client.query(
+        'SELECT 1 FROM pronostics WHERE match_id=$1 LIMIT 1',
+        [row.match_id]
+      );
+
+      if (existant.rows.length > 0) {
+        await client.query('COMMIT');
+        return false;
       }
-    );
+
+      await client.query(`
+        INSERT INTO pronostics
+        (match_id, match_name, competition, match_date,
+         selection, marche, probabilite, score_indicatif)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+      `, [
+        row.match_id,
+        row.match_name,
+        row.competition,
+        row.match_date,
+        row.selection,
+        row.marche,
+        row.probabilite,
+        row.score_indicatif
+      ]);
+
+      await client.query('COMMIT');
+      return true;
+
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+
+    } finally {
+      client.release();
+    }
   }
+
+  const existe = Array.from(historiqueMemoire.values())
+    .some(x => Number(x.match_id) === Number(row.match_id));
+
+  if (existe) return false;
+
+  historiqueMemoire.set(
+    `${row.match_id}-${row.marche}`,
+    {
+      ...row,
+      statut: 'EN_ATTENTE',
+      score_reel: null
+    }
+  );
+
+  return true;
 }
 
 function resultatMarche(marche, d, e) {
