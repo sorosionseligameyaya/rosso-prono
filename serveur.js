@@ -966,8 +966,10 @@ app.get('/api/pronostics-auto', async (req, res) => {
 if (!enregistre) continue;
 
 pronostics.push(item);
+      
       }
-    pronostics.sort(
+ 
+      pronostics.sort(
       (a, b) => b.probabilite - a.probabilite
     );
 
