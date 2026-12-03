@@ -896,7 +896,7 @@ app.get('/api/pronostics-auto', async (req, res) => {
     const prochains = data.matchs.filter(m =>
       m.statut === 'SCHEDULED' ||
       m.statut === 'TIMED'
-    ).slice(0, 1);
+    ).slice(0, 2);
 
     const pronostics = [];
 
