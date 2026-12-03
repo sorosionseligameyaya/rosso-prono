@@ -892,13 +892,13 @@ app.get('/api/pronostics-auto', async (req, res) => {
   try {
     const data = await obtenirMatchs();
 
-    // Limitation à 5 matchs pour réduire les appels API.
-    const prochains = data.matchs.filter(m =>
-      m.statut === 'SCHEDULED' ||
-      m.statut === 'TIMED'
-    ).slice(0, 2);
+// Limitation à 10 matchs pour maîtriser les appels API.
+const prochains = data.matchs.filter(m =>
+  m.statut === 'SCHEDULED' ||
+  m.statut === 'TIMED'
+).slice(0, 10);
 
-    const pronostics = [];
+const pronostics = [];
 
 const historiques = await lireHistorique();
 
