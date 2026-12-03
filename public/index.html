@@ -177,10 +177,30 @@ function ouvrirPage(id, bouton) {
 
 async function api(url, options = {}) {
   const reponse = await fetch(url, options);
-  const data = await reponse.json();
-  if (!reponse.ok || data.succes === false) {
-    throw new Error(data.erreur || 'Erreur de communication avec le serveur.');
+  const texte = await reponse.text();
+
+  let data;
+
+  try {
+    data = texte ? JSON.parse(texte) : null;
+  } catch (e) {
+    throw new Error(
+      `Réponse invalide du serveur (HTTP ${reponse.status}).`
+    );
   }
+
+  if (!data) {
+    throw new Error(
+      `Le serveur a renvoyé une réponse vide (HTTP ${reponse.status}).`
+    );
+  }
+
+  if (!reponse.ok || data.succes === false) {
+    throw new Error(
+      data.erreur || `Erreur serveur HTTP ${reponse.status}.`
+    );
+  }
+
   return data;
 }
 
