@@ -900,6 +900,28 @@ app.get('/api/pronostics-auto', async (req, res) => {
 
     const pronostics = [];
 
+const historiques = await lireHistorique();
+
+for (const item of historiques) {
+  if (
+    item.statut === 'EN_ATTENTE' &&
+    item.match_date &&
+    new Date(item.match_date) >= new Date()
+  ) {
+    pronostics.push({
+      match_id: Number(item.match_id),
+      competition: item.competition,
+      match: item.match_name,
+      date: item.match_date,
+      selection: item.selection,
+      marche: item.marche,
+      probabilite: Number(item.probabilite),
+      score_indicatif: item.score_indicatif
+    });
+  }
+}
+
+for (const match of prochains) {
     for (const match of prochains) {
       
         const fd = await obtenirForme(
