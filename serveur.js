@@ -715,7 +715,7 @@ async function obtenirMatchsTerminesEnAttente() {
       SELECT match_id
       FROM pronostics
       WHERE statut = 'EN_ATTENTE'
-      AND match_date < $1::date
+      AND match_date < ($1::date + INTERVAL '1 day')
       GROUP BY match_id
       ORDER BY MIN(match_date) ASC
       LIMIT 10
