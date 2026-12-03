@@ -922,8 +922,7 @@ for (const item of historiques) {
 }
 
 for (const match of prochains) {
-    for (const match of prochains) {
-      
+  
         const fd = await obtenirForme(
           match.id_domicile
         );
