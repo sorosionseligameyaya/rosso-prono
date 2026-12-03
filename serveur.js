@@ -652,8 +652,18 @@ async function actualiserHistorique(matchs) {
       continue;
     }
 
-    const d = match.score_domicile;
-    const e = match.score_exterieur;
+    const d = Number(match.score_domicile);
+    const e = Number(match.score_exterieur);
+
+    if (
+      !Number.isInteger(d) ||
+      !Number.isInteger(e) ||
+      d < 0 ||
+      e < 0
+    ) {
+      continue;
+    }
+
     const score = `${d}-${e}`;
 
     if (pool && basePrete) {
@@ -663,11 +673,7 @@ async function actualiserHistorique(matchs) {
       );
 
       for (const row of rows.rows) {
-        const gagne = resultatMarche(
-          row.marche,
-          d,
-          e
-        );
+        const gagne = resultatMarche(row.marche, d, e);
 
         if (gagne === null) continue;
 
@@ -690,11 +696,9 @@ async function actualiserHistorique(matchs) {
           continue;
         }
 
-        const gagne = resultatMarche(
-          item.marche,
-          d,
-          e
-        );
+        const gagne = resultatMarche(item.marche, d, e);
+
+        if (gagne === null) continue;
 
         item.statut = gagne ? 'GAGNE' : 'PERDU';
         item.score_reel = score;
