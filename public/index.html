@@ -197,8 +197,8 @@ function ouvrirPage(id, bouton) {
   if (id === 'stats') {
   chargerHistorique();
   chargerEvaluation();
+  chargerAnalyseErreurs();
   }
-}
 
 async function api(url, options = {}) {
   const reponse = await fetch(url, options);
