@@ -1184,6 +1184,25 @@ const items = await lireHistorique();
   }
 });
 
+app.get('/api/evaluation', async (req, res) => {
+  try {
+    const items = await lireHistorique();
+    const evaluation = calculerEvaluation(items);
+
+    res.json({
+      succes: true,
+      version: '1.0',
+      source: pool && basePrete
+        ? 'POSTGRESQL'
+        : 'MEMOIRE_TEMPORAIRE',
+      evaluation
+    });
+
+  } catch (error) {
+    reponseErreur(res, error);
+  }
+});
+
 app.use((req, res) => {
   res.status(404).json({
     succes: false,
