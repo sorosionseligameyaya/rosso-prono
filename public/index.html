@@ -417,6 +417,100 @@ async function copierCoupon() {
   }
 }
 
+async function chargerEvaluation() {
+  const zone = document.getElementById('evaluation-contenu');
+  zone.innerHTML = '<p class="empty">Calcul en cours...</p>';
+
+  try {
+    const data = await api('/api/evaluation');
+    const e = data.evaluation || {};
+    const marches = e.evaluation_marches || [];
+    const tranches = e.evaluation_tranches || [];
+
+    const taux = e.taux_reussite == null
+      ? 'Non disponible'
+      : e.taux_reussite + ' %';
+
+    const proba = e.probabilite_moyenne == null
+      ? 'Non disponible'
+      : e.probabilite_moyenne + ' %';
+
+    let html = `
+      <div class="grid">
+        <div class="stat">
+          Pronostics évalués
+          <strong>${e.nombre_evalue ?? 0}</strong>
+        </div>
+        <div class="stat">
+          Non évalués
+          <strong>${e.nombre_non_evalue ?? 0}</strong>
+        </div>
+        <div class="stat">
+          Réussite
+          <strong>${echapper(taux)}</strong>
+        </div>
+        <div class="stat">
+          Probabilité moyenne
+          <strong>${echapper(proba)}</strong>
+        </div>
+      </div>
+
+      <p>Score Brier :
+        <strong>${e.score_brier ?? 'Non disponible'}</strong>
+      </p>
+
+      <p>Niveau de l'échantillon :
+        <strong>${echapper(e.niveau_echantillon || 'Non déterminé')}</strong>
+      </p>
+
+      <h3>Performances par marché</h3>
+    `;
+
+    if (marches.length) {
+      html += marches.map(m => `
+        <div class="result">
+          <strong>${echapper(m.marche)}</strong>
+          <p>${m.gagnes}/${m.total} gagnés</p>
+          <p>Taux de réussite : ${m.taux_reussite}%</p>
+          <p class="muted">
+            Probabilité moyenne : ${m.probabilite_moyenne}%
+            · Écart : ${m.ecart_calibration_points} points
+            · Brier : ${m.score_brier}
+          </p>
+        </div>
+      `).join('');
+    } else {
+      html += '<p class="empty">Aucun marché évalué.</p>';
+    }
+
+    html += '<h3>Performances par tranche</h3>';
+
+    html += tranches.map(t => `
+      <div class="result">
+        <strong>${echapper(t.tranche)}</strong>
+        <p>${t.gagnes}/${t.total} gagnés</p>
+        <p>Réussite :
+          ${t.taux_reussite == null
+            ? 'Non disponible'
+            : t.taux_reussite + ' %'}
+        </p>
+      </div>
+    `).join('');
+
+    html += `
+      <p class="muted">${echapper(e.avertissement || '')}</p>
+      <p class="muted">Source : ${echapper(data.source || '')}</p>
+    `;
+
+    zone.innerHTML = html;
+
+  } catch (error) {
+    zone.innerHTML =
+      '<p class="empty">Évaluation indisponible : ' +
+      echapper(error.message) + '</p>';
+  }
+ }
+     
 async function chargerHistorique() {
   const zone = document.getElementById('historique-contenu');
   zone.innerHTML = '<p class="empty">Chargement de l’historique...</p>';
