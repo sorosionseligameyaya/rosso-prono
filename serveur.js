@@ -951,6 +951,7 @@ function analyserErreurs(items) {
     item => item.statut === 'PERDU'
   );
 
+  // 1. Analyse des performances par marché.
   const groupes = {};
 
   for (const item of resolus) {
@@ -960,6 +961,7 @@ function analyserErreurs(items) {
       groupes[marche] = {
         marche,
         total: 0,
+        gagnes: 0,
         perdus: 0,
         somme_probabilites: 0,
         probabilites_perdues: 0,
@@ -967,18 +969,20 @@ function analyserErreurs(items) {
       };
     }
 
-    const groupe = groupes[marche];
-    const probabilite = Number(item.probabilite);
+    const g = groupes[marche];
+    const p = Number(item.probabilite);
 
-    groupe.total++;
-    groupe.somme_probabilites += probabilite;
+    g.total++;
+    g.somme_probabilites += p;
 
-    if (item.statut === 'PERDU') {
-      groupe.perdus++;
-      groupe.probabilites_perdues += probabilite;
+    if (item.statut === 'GAGNE') {
+      g.gagnes++;
+    } else {
+      g.perdus++;
+      g.probabilites_perdues += p;
 
-      if (probabilite >= 80) {
-        groupe.pertes_80_plus++;
+      if (p >= 80) {
+        g.pertes_80_plus++;
       }
     }
   }
@@ -987,7 +991,11 @@ function analyserErreurs(items) {
     .map(g => ({
       marche: g.marche,
       total: g.total,
+      gagnes: g.gagnes,
       perdus: g.perdus,
+      taux_reussite: Number(
+        (g.gagnes / g.total * 100).toFixed(1)
+      ),
       taux_echec: Number(
         (g.perdus / g.total * 100).toFixed(1)
       ),
@@ -1003,7 +1011,65 @@ function analyserErreurs(items) {
     }))
     .sort((a, b) => b.perdus - a.perdus);
 
+  // 2. Comparaison des scores prévus et réels.
+  const scoresAnalysables = resolus
+    .map(item => {
+      const prevu = String(
+        item.score_indicatif || ''
+      ).match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/);
+
+      const reel = String(
+        item.score_reel || ''
+      ).match(/^\s*(\d+)\s*[-:]\s*(\d+)\s*$/);
+
+      if (!prevu || !reel) return null;
+
+      const pd = Number(prevu[1]);
+      const pe = Number(prevu[2]);
+      const rd = Number(reel[1]);
+      const re = Number(reel[2]);
+
+      return {
+        match: item.match_name,
+        marche: item.marche,
+        statut: item.statut,
+        score_indicatif: `${pd}-${pe}`,
+        score_reel: `${rd}-${re}`,
+        score_exact: pd === rd && pe === re,
+        ecart_buts_domicile: Math.abs(pd - rd),
+        ecart_buts_exterieur: Math.abs(pe - re),
+        ecart_total_buts: Math.abs(
+          (pd + pe) - (rd + re)
+        ),
+        distance_score:
+          Math.abs(pd - rd) + Math.abs(pe - re)
+      };
+    })
+    .filter(Boolean);
+
+  const scoresExacts = scoresAnalysables.filter(
+    x => x.score_exact
+  ).length;
+
+  const distanceTotale = scoresAnalysables.reduce(
+    (s, x) => s + x.distance_score,
+    0
+  );
+
+  const ecartTotalButs = scoresAnalysables.reduce(
+    (s, x) => s + x.ecart_total_buts,
+    0
+  );
+
+  const erreursScores = scoresAnalysables
+    .filter(x => x.statut === 'PERDU')
+    .sort(
+      (a, b) => b.distance_score - a.distance_score
+    );
+
+  // 3. Principales erreurs de pronostics.
   const exemples = perdus
+    .slice()
     .sort(
       (a, b) =>
         Number(b.probabilite) - Number(a.probabilite)
@@ -1027,27 +1093,106 @@ function analyserErreurs(items) {
       };
     });
 
+  // 4. Recommandations prudentes par marché.
+  const recommandations = performances.map(m => {
+    if (m.total < 5) {
+      return {
+        marche: m.marche,
+        niveau: 'DONNEES_INSUFFISANTES',
+        recommandation:
+          'Continuer la collecte avant de modifier ce marché.'
+      };
+    }
+
+    if (m.taux_echec >= 40) {
+      return {
+        marche: m.marche,
+        niveau: 'VIGILANCE_ELEVEE',
+        recommandation:
+          'Étudier ce marché et vérifier sa calibration avant toute utilisation.'
+      };
+    }
+
+    if (m.taux_echec >= 25) {
+      return {
+        marche: m.marche,
+        niveau: 'A_SURVEILLER',
+        recommandation:
+          'Surveiller les prochains résultats de ce marché.'
+      };
+    }
+
+    return {
+      marche: m.marche,
+      niveau: 'OBSERVATION',
+      recommandation:
+        'Résultats observés encourageants, mais à confirmer sur davantage de matchs.'
+    };
+  });
+
+  // 5. Diagnostic général.
+  let diagnostic = 'ECHANTILLON_INSUFFISANT';
+
+  if (resolus.length >= 30) {
+    diagnostic = 'ANALYSE_EN_CONSTRUCTION';
+  }
+
+  if (resolus.length >= 100) {
+    diagnostic = 'ECHANTILLON_PLUS_LARGE';
+  }
+
   return {
     nombre_evalue: resolus.length,
     nombre_perdus: perdus.length,
+
     taux_echec: resolus.length
       ? Number(
           (perdus.length / resolus.length * 100).toFixed(1)
         )
       : null,
+
     pertes_avec_probabilite_80_plus:
       perdus.filter(
         item => Number(item.probabilite) >= 80
       ).length,
+
     performances_par_marche: performances,
+
+    analyse_scores: {
+      nombre_scores_comparables: scoresAnalysables.length,
+      scores_exacts: scoresExacts,
+      taux_scores_exacts: scoresAnalysables.length
+        ? Number(
+            (scoresExacts / scoresAnalysables.length * 100).toFixed(1)
+          )
+        : null,
+      distance_moyenne_score: scoresAnalysables.length
+        ? Number(
+            (distanceTotale / scoresAnalysables.length).toFixed(2)
+          )
+        : null,
+      ecart_moyen_total_buts: scoresAnalysables.length
+        ? Number(
+            (ecartTotalButs / scoresAnalysables.length).toFixed(2)
+          )
+        : null,
+      scores_des_pronostics_perdus: erreursScores.slice(0, 20)
+    },
+
     principales_erreurs: exemples,
+
+    recommandations,
+
+    diagnostic_general: diagnostic,
+
     avertissement:
       resolus.length < 30
-        ? 'Échantillon insuffisant pour identifier des causes fiables. Cette analyse est descriptive.'
-        : 'Les erreurs observées signalent des pistes à étudier, pas nécessairement des causes certaines.'
+        ? 'Échantillon insuffisant pour identifier des causes fiables. Les recommandations sont provisoires et ne modifient pas automatiquement le modèle.'
+        : 'Analyse descriptive. Les tendances observées ne prouvent pas une relation de cause à effet et ne modifient pas automatiquement le modèle.'
   };
-                                  }
-         
+}
+      
+  
 function reponseErreur(res, error) {
   console.error(error);
 
