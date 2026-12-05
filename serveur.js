@@ -805,6 +805,140 @@ function resumeHistorique(items) {
   };
 }
 
+function calculerEvaluation(items) {
+  const resolus = items.filter(item =>
+    ['GAGNE', 'PERDU'].includes(item.statut) &&
+    Number.isFinite(Number(item.probabilite)) &&
+    Number(item.probabilite) >= 0 &&
+    Number(item.probabilite) <= 100
+  );
+
+  const marches = {};
+
+  for (const item of resolus) {
+    const nom = item.marche;
+    const proba = Number(item.probabilite) / 100;
+    const resultat = item.statut === 'GAGNE' ? 1 : 0;
+
+    if (!marches[nom]) {
+      marches[nom] = {
+        marche: nom,
+        total: 0,
+        gagnes: 0,
+        perdus: 0,
+        somme_probabilites: 0,
+        somme_brier: 0
+      };
+    }
+
+    const m = marches[nom];
+
+    m.total++;
+    m.gagnes += resultat;
+    m.perdus += 1 - resultat;
+    m.somme_probabilites += proba;
+    m.somme_brier += Math.pow(proba - resultat, 2);
+  }
+
+  const evaluationMarches = Object.values(marches).map(m => {
+    const moyenne = m.somme_probabilites / m.total;
+    const taux = m.gagnes / m.total;
+
+    return {
+      marche: m.marche,
+      total: m.total,
+      gagnes: m.gagnes,
+      perdus: m.perdus,
+      taux_reussite: Number((taux * 100).toFixed(1)),
+      probabilite_moyenne: Number((moyenne * 100).toFixed(1)),
+      ecart_calibration_points: Number(
+        ((taux - moyenne) * 100).toFixed(1)
+      ),
+      score_brier: Number(
+        (m.somme_brier / m.total).toFixed(4)
+      )
+    };
+  }).sort((a, b) => b.total - a.total);
+
+  const tranches = [
+    { nom: '0-49%', min: 0, max: 49 },
+    { nom: '50-59%', min: 50, max: 59 },
+    { nom: '60-69%', min: 60, max: 69 },
+    { nom: '70-79%', min: 70, max: 79 },
+    { nom: '80-89%', min: 80, max: 89 },
+    { nom: '90-100%', min: 90, max: 100 }
+  ];
+
+  const evaluationTranches = tranches.map(t => {
+    const groupe = resolus.filter(item => {
+      const p = Number(item.probabilite);
+      return p >= t.min && p <= t.max;
+    });
+
+    const gagnes = groupe.filter(
+      item => item.statut === 'GAGNE'
+    ).length;
+
+    return {
+      tranche: t.nom,
+      total: groupe.length,
+      gagnes,
+      perdus: groupe.length - gagnes,
+      taux_reussite: groupe.length
+        ? Number((gagnes / groupe.length * 100).toFixed(1))
+        : null
+    };
+  });
+
+  const gagnes = resolus.filter(
+    item => item.statut === 'GAGNE'
+  ).length;
+
+  const sommeBrier = resolus.reduce((somme, item) => {
+    const p = Number(item.probabilite) / 100;
+    const resultat = item.statut === 'GAGNE' ? 1 : 0;
+
+    return somme + Math.pow(p - resultat, 2);
+  }, 0);
+
+  const probabiliteMoyenne = resolus.length
+    ? resolus.reduce(
+        (s, item) => s + Number(item.probabilite),
+        0
+      ) / resolus.length
+    : null;
+
+  return {
+    nombre_evalue: resolus.length,
+    nombre_non_evalue: items.length - resolus.length,
+
+    taux_reussite: resolus.length
+      ? Number((gagnes / resolus.length * 100).toFixed(1))
+      : null,
+
+    probabilite_moyenne: probabiliteMoyenne === null
+      ? null
+      : Number(probabiliteMoyenne.toFixed(1)),
+
+    score_brier: resolus.length
+      ? Number((sommeBrier / resolus.length).toFixed(4))
+      : null,
+
+    niveau_echantillon:
+      resolus.length < 20
+        ? 'INSUFFISANT'
+        : resolus.length < 100
+          ? 'EN_CONSTRUCTION'
+          : 'PLUS_LARGE',
+
+    evaluation_marches: evaluationMarches,
+    evaluation_tranches: evaluationTranches,
+
+    avertissement:
+      'Les résultats sont descriptifs. Un échantillon réduit ne permet pas de conclure à une fiabilité durable.'
+  };
+}
+
 function reponseErreur(res, error) {
   console.error(error);
 
