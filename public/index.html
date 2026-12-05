@@ -182,7 +182,10 @@ function ouvrirPage(id, bouton) {
   document.getElementById(id).classList.add('active');
   if (bouton) bouton.classList.add('active');
 
-  if (id === 'stats') chargerHistorique();
+  if (id === 'stats') {
+  chargerHistorique();
+  chargerEvaluation();
+  }
 }
 
 async function api(url, options = {}) {
