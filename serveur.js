@@ -939,6 +939,115 @@ function calculerEvaluation(items) {
   };
 }
 
+function analyserErreurs(items) {
+  const resolus = items.filter(item =>
+    ['GAGNE', 'PERDU'].includes(item.statut) &&
+    Number.isFinite(Number(item.probabilite)) &&
+    Number(item.probabilite) >= 0 &&
+    Number(item.probabilite) <= 100
+  );
+
+  const perdus = resolus.filter(
+    item => item.statut === 'PERDU'
+  );
+
+  const groupes = {};
+
+  for (const item of resolus) {
+    const marche = item.marche;
+
+    if (!groupes[marche]) {
+      groupes[marche] = {
+        marche,
+        total: 0,
+        perdus: 0,
+        somme_probabilites: 0,
+        probabilites_perdues: 0,
+        pertes_80_plus: 0
+      };
+    }
+
+    const groupe = groupes[marche];
+    const probabilite = Number(item.probabilite);
+
+    groupe.total++;
+    groupe.somme_probabilites += probabilite;
+
+    if (item.statut === 'PERDU') {
+      groupe.perdus++;
+      groupe.probabilites_perdues += probabilite;
+
+      if (probabilite >= 80) {
+        groupe.pertes_80_plus++;
+      }
+    }
+  }
+
+  const performances = Object.values(groupes)
+    .map(g => ({
+      marche: g.marche,
+      total: g.total,
+      perdus: g.perdus,
+      taux_echec: Number(
+        (g.perdus / g.total * 100).toFixed(1)
+      ),
+      probabilite_moyenne: Number(
+        (g.somme_probabilites / g.total).toFixed(1)
+      ),
+      probabilite_moyenne_des_perdus: g.perdus
+        ? Number(
+            (g.probabilites_perdues / g.perdus).toFixed(1)
+          )
+        : null,
+      pertes_80_plus: g.pertes_80_plus
+    }))
+    .sort((a, b) => b.perdus - a.perdus);
+
+  const exemples = perdus
+    .sort(
+      (a, b) =>
+        Number(b.probabilite) - Number(a.probabilite)
+    )
+    .slice(0, 20)
+    .map(item => {
+      const p = Number(item.probabilite);
+
+      return {
+        match: item.match_name,
+        marche: item.marche,
+        probabilite: p,
+        score_indicatif: item.score_indicatif,
+        score_reel: item.score_reel,
+        niveau_alerte:
+          p >= 85
+            ? 'SURESTIMATION_POTENTIELLE_FORTE'
+            : p >= 70
+              ? 'PROBABILITE_ELEVEE_NON_REALISEE'
+              : 'ECHEC'
+      };
+    });
+
+  return {
+    nombre_evalue: resolus.length,
+    nombre_perdus: perdus.length,
+    taux_echec: resolus.length
+      ? Number(
+          (perdus.length / resolus.length * 100).toFixed(1)
+        )
+      : null,
+    pertes_avec_probabilite_80_plus:
+      perdus.filter(
+        item => Number(item.probabilite) >= 80
+      ).length,
+    performances_par_marche: performances,
+    principales_erreurs: exemples,
+    avertissement:
+      resolus.length < 30
+        ? 'Échantillon insuffisant pour identifier des causes fiables. Cette analyse est descriptive.'
+        : 'Les erreurs observées signalent des pistes à étudier, pas nécessairement des causes certaines.'
+  };
+                                  }
+         
 function reponseErreur(res, error) {
   console.error(error);
 
