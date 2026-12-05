@@ -1311,7 +1311,24 @@ app.get('/api/evaluation', async (req, res) => {
     reponseErreur(res, error);
   }
 });
+app.get('/api/analyse-erreurs', async (req, res) => {
+  try {
+    const items = await lireHistorique();
+    const analyse = analyserErreurs(items);
 
+    res.json({
+      succes: true,
+      version: '1.0',
+      source: pool && basePrete
+        ? 'POSTGRESQL'
+        : 'MEMOIRE_TEMPORAIRE',
+      analyse
+    });
+
+  } catch (error) {
+    reponseErreur(res, error);
+  }
+});
 app.use((req, res) => {
   res.status(404).json({
     succes: false,
