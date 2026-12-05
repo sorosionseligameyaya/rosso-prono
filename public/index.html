@@ -525,7 +525,58 @@ async function chargerEvaluation() {
       echapper(error.message) + '</p>';
   }
  }
-     
+    async function chargerAnalyseErreurs() {
+  const zone = document.getElementById('analyse-erreurs-contenu');
+
+  if (!zone) return;
+
+  zone.innerHTML = '<p>Chargement de l’analyse...</p>';
+
+  try {
+    const data = await api('/api/analyse-erreurs');
+    const a = data.analyse;
+
+    let html = `
+      <p><strong>Pronostics évalués :</strong> ${a.nombre_evalue}</p>
+      <p><strong>Pronostics perdus :</strong> ${a.nombre_perdus}</p>
+      <p><strong>Taux d’échec :</strong> ${a.taux_echec} %</p>
+      <p><strong>Pertes avec probabilité ≥ 80 % :</strong>
+        ${a.pertes_avec_probabilite_80_plus}</p>
+      <h4>Performances par marché</h4>
+    `;
+
+    html += (a.performances_par_marche || []).map(m => `
+      <div class="result">
+        <strong>${echapper(m.marche)}</strong>
+        <p>${m.perdus} perte(s) sur ${m.total}</p>
+        <p>Taux d’échec : ${m.taux_echec} %</p>
+        <p>Probabilité moyenne : ${m.probabilite_moyenne} %</p>
+      </div>
+    `).join('');
+
+    html += '<h4>Principales erreurs détectées</h4>';
+
+    html += (a.principales_erreurs || []).map(e => `
+      <div class="result">
+        <strong>${echapper(e.match)}</strong>
+        <p>Marché : ${echapper(e.marche)}</p>
+        <p>Probabilité : ${e.probabilite} %</p>
+        <p>Score prévu : ${echapper(e.score_indicatif)}</p>
+        <p>Score réel : ${echapper(e.score_reel)}</p>
+        <p>Alerte : ${echapper(e.niveau_alerte)}</p>
+      </div>
+    `).join('');
+
+    html += `<p class="muted">${echapper(a.avertissement || '')}</p>`;
+
+    zone.innerHTML = html;
+
+  } catch (error) {
+    zone.innerHTML =
+      '<p class="empty">Analyse indisponible : ' +
+      echapper(error.message) + '</p>';
+  }
+ } 
 async function chargerHistorique() {
   const zone = document.getElementById('historique-contenu');
   zone.innerHTML = '<p class="empty">Chargement de l’historique...</p>';
