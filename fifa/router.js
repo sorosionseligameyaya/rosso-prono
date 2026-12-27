@@ -650,7 +650,7 @@ router.get('/diagnostic-oddsrelay', async (req, res) => {
   }
 });
 
-app.get('/health', (req, res) => {
+router.get('/health', (req, res) => {
   res.json({
     succes: true,
     serveur: 'ACTIF',
