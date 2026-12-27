@@ -4,6 +4,16 @@ const fs=require('node:fs');
 const vm=require('node:vm');const h=require('../lib/historique-fifa');
 const v=h.validerResultat({event_id:'or_evt_test_1',domicile:'Arsenal (Kolesya)',exterieur:'Chelsea (Stasyan)',score_domicile:3,score_exterieur:2,championnat:'Volta Premier League',categorie:'VOLTA',date:'2026-12-16T16:00:00Z'});
 assert.equal(v.valide,true);assert.equal(h.validerResultat({...v.resultat,score_domicile:-1}).valide,false);assert.equal(h.validerResultat({...v.resultat,score_domicile:1.5}).valide,false);assert.equal(h.validerResultat({...v.resultat,categorie:'basketball'}).valide,false);assert.equal(h.validerResultat({...v.resultat,exterieur:'arsenal (kolesya)'}).valide,false);
+const contexteResultati=[
+ {categorie:'FC 26',championnat:'Rush League',domicile:'Equipe A',exterieur:'Equipe B',score_domicile:2,score_exterieur:1,statut:'TERMINE'},
+ {categorie:'FC 25',championnat:'Rush League',domicile:'Equipe A',exterieur:'Equipe C',score_domicile:4,score_exterieur:0,statut:'TERMINE'},
+ {categorie:'FC 26',championnat:'Autre League',domicile:'Equipe A',exterieur:'Equipe D',score_domicile:3,score_exterieur:0,statut:'TERMINE'},
+ {categorie:'FC 26',championnat:'Rush League',domicile:'Equipe A',exterieur:'Equipe E',score_domicile:5,score_exterieur:0,statut:'EN_COURS'}
+];
+assert.equal(h.filtrerResultatsContexte(contexteResultati,'FC 26','Rush League').length,1);
+assert.equal(h.filtrerResultatsContexte(contexteResultati,'FC 25','Rush League').length,1);
+assert.equal(h.filtrerResultatsContexte(contexteResultati,'FC 26','Inconnu').length,0);
+assert.equal(h.filtrerResultatsContexte(contexteResultati,'inconnu','Rush League').length,0);
 const stats=h.calculerStatistiques([{domicile:'Arsenal (Kolesya)',exterieur:'Chelsea (Stasyan)',score_domicile:3,score_exterieur:2,statut:'TERMINE'},{domicile:'Chelsea (Stasyan)',exterieur:'Arsenal (Kolesya)',score_domicile:1,score_exterieur:1,statut:'TERMINE'},{domicile:'Arsenal (Kolesya)',exterieur:'Liverpool (Senya)',score_domicile:2,score_exterieur:0,statut:'TERMINE'}]);
 const a=stats.find(x=>x.equipe==='Arsenal (Kolesya)'),b=stats.find(x=>x.equipe==='Chelsea (Stasyan)');assert.equal(a.matchs,3);assert.equal(a.victoires,2);assert.equal(b.matchs,2);assert.equal(b.nuls,1);
 assert.equal(h.construireAnalyse(a,b),null);
@@ -51,3 +61,5 @@ process.stdout.write('Archive FIFA : validation, agrégation, analyse et interfa
 assert.match(routerSource, /CONTEXTE_HISTORIQUE_REQUIS/);
 assert.match(routerSource, /historiqueFifa\.CATEGORIES\.includes\(categorie\)/);
 assert.match(routerSource, /!championnat \|\| championnat\.length > 180/);
+
+assert.match(routerSource,/historiqueFifa\.filtrerResultatsContexte\(rows, m\.categorie, m\.championnat\)/);
