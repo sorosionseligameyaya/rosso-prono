@@ -16,6 +16,10 @@ function validerResultat(entree = {}) {
  if(date.getTime()>Date.now())return{valide:false,erreur:'Un résultat final ne peut pas être enregistré avec une date future.'};
  return{valide:true,resultat:{event_id:eventId,domicile,exterieur,championnat,categorie,format:String(entree.format||'').trim().slice(0,40)||null,score_domicile:scoreDomicile,score_exterieur:scoreExterieur,date:date.toISOString()}};
 }
+function filtrerResultatsContexte(resultats=[], categorie, championnat) {
+ if(!Array.isArray(resultats)||!CATEGORIES.includes(categorie)||!String(championnat||'').trim())return[];
+ return resultats.filter(r=>r&&r.categorie===categorie&&r.championnat===championnat&&r.statut==='TERMINE');
+}
 function calculerStatistiques(resultats=[]) {
  const equipes=new Map(); function obtenir(nom){const cle=normaliserNom(nom);if(!equipes.has(cle))equipes.set(cle,{equipe:nom,matchs:0,victoires:0,nuls:0,defaites:0,buts_marques:0,buts_encaisses:0,plus_de_1_5:0,plus_de_2_5:0,btts_oui:0});return equipes.get(cle);}
  for(const match of resultats){if(!match||match.statut!=='TERMINE')continue;const x=Number(match.score_domicile),y=Number(match.score_exterieur);if(!Number.isSafeInteger(x)||!Number.isSafeInteger(y))continue;const a=obtenir(match.domicile),b=obtenir(match.exterieur);a.matchs++;b.matchs++;a.buts_marques+=x;a.buts_encaisses+=y;b.buts_marques+=y;b.buts_encaisses+=x;if(x>y){a.victoires++;b.defaites++;}else if(x<y){b.victoires++;a.defaites++;}else{a.nuls++;b.nuls++;}const total=x+y;if(total>=2){a.plus_de_1_5++;b.plus_de_1_5++;}if(total>=3){a.plus_de_2_5++;b.plus_de_2_5++;}if(x>0&&y>0){a.btts_oui++;b.btts_oui++;}}
@@ -31,4 +35,4 @@ function construireAnalyse(a,b,contexte={}) {
  qualite_donnees:{niveau_echantillon:Math.min(a.matchs,b.matchs)>=15?'correct':Math.min(a.matchs,b.matchs)>=10?'limite':'faible',archive_partielle:true,avertissements:['Historique construit à partir de résultats saisis dans FIFA PRONO.','Les résultats saisis ne sont pas vérifiés automatiquement par le fournisseur.']},
  contexte,avertissement:'Statistiques descriptives calculées sur les scores enregistrés. Les résultats saisis ne sont pas vérifiés automatiquement et ces tendances ne garantissent aucun résultat.'};
 }
-module.exports={CATEGORIES,normaliserNom,validerResultat,calculerStatistiques,construireAnalyse};
+module.exports={CATEGORIES,normaliserNom,validerResultat,filtrerResultatsContexte,calculerStatistiques,construireAnalyse};
