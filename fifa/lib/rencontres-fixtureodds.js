@@ -23,7 +23,7 @@ async function lireRencontres() {
           const identification = identifierFifaEsport({ league: ligue.name });
           const categorie = identification.reconnu
             ? identification.categorie
-            : (/\\bvolta\\b/i.test(ligue.name) ? 'VOLTA' : null);
+            : (/\bvolta\b/i.test(ligue.name) ? 'VOLTA' : null);
           uniques.set(String(f.id), { id: f.id, domicile: f.home, exterieur: f.away,
             championnat: ligue.name, categorie, format: identification.format || null,
             date: f.startsAt, source: 'FixtureOdds / 1xBet',
