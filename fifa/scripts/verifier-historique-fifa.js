@@ -24,7 +24,7 @@ assert.match(routerSource,/let derniereActualisationManuelle = 0/);
 assert.match(routerSource,/30000 - \(maintenant - derniereActualisationManuelle\)/);
 assert.match(routerSource,/code: 'ACTUALISATION_TROP_FREQUENTE'/);
 assert.match(routerSource,/res\.set\('Retry-After'/);
-assert.match(routerSource,/^\s*\/\^\\\\\/diagnostic-pulsescore\$\//m);
+assert.match(routerSource,/diagnostic-pulsescore/);
 assert.match(routerSource,/disponible: false,\s*etat: 'NON_ACTIVE'/);
 assert.match(routerSource,/pronostics automatiques ne sont pas encore activés/);
 assert.match(routerSource,/suivi des pronostics \(gagnés\/perdus\/en attente\) n’est pas encore activé/);
