@@ -11,6 +11,7 @@ const routerSource=fs.readFileSync(require.resolve('../router.js'),'utf8');
 assert.match(routerSource,/if \(!analyse\) return res\.status\(422\)/);
 assert.match(routerSource,/code: 'HISTORIQUE_INSUFFISANT'/);
 assert.match(routerSource,/127\.0\.0\.1:' \+ PORT \+ '\/api\/fifa\/statistiques-fifa23/);
+assert.match(routerSource,/const PORT = Number\(process\.env\.PORT\) \|\| 10000/);
 assert.match(routerSource,/a\.matchs < 10 \|\| b\.matchs < 10/);
 assert.match(routerSource,/erreur: 'Analyse indisponible : au moins 10 matchs historiques par équipe sont nécessaires\.'/);
 assert.match(routerSource,/ON CONFLICT \(event_id\) DO NOTHING/);
