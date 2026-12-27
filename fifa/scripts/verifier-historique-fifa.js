@@ -45,3 +45,7 @@ assert.match(html,/id="fifa-save-result"/);
 assert.match(html,/id="fifa-admin-token"/);
 assert.match(html,/data\.code !== 'HISTORIQUE_INSUFFISANT'.*match\.categorie === 'FIFA 23'/);
 process.stdout.write('Archive FIFA : validation, agrégation, analyse et interface vérifiées.\n');
+
+assert.match(routerSource, /CONTEXTE_HISTORIQUE_REQUIS/);
+assert.match(routerSource, /historiqueFifa\.CATEGORIES\.includes\(categorie\)/);
+assert.match(routerSource, /!championnat \|\| championnat\.length > 180/);
