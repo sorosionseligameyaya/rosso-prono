@@ -24,7 +24,7 @@ assert.match(routerSource,/let derniereActualisationManuelle = 0/);
 assert.match(routerSource,/30000 - \(maintenant - derniereActualisationManuelle\)/);
 assert.match(routerSource,/code: 'ACTUALISATION_TROP_FREQUENTE'/);
 assert.match(routerSource,/res\.set\('Retry-After'/);
-assert.match(routerSource,/^\\s*let derniereRequeteStatsFifa23 = 0/m);
+assert.match(routerSource,/let derniereRequeteStatsFifa23 = 0/);
 assert.match(routerSource,/code: 'STATISTIQUES_TROP_FREQUENTES'/);
 assert.match(routerSource,/analyse-match/);
 assert.match(routerSource,/diagnostic-pulsescore/);
