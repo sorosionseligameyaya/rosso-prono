@@ -1,6 +1,33 @@
 'use strict';
 const { identifierFifaEsport } = require('./classifier-fifa-esport');
 const diagnostic = require('./diagnostic-fixtureodds');
+function normaliserFixture(f, ligue, maintenant = Date.now()) {
+  if (!f || !ligue || !f.id || !f.home || !f.away) return null;
+  const horodatage = Date.parse(f.startsAt);
+  if (!Number.isFinite(horodatage) || horodatage <= maintenant) return null;
+
+  const identification = identifierFifaEsport({ league: ligue.name });
+  const categorie = identification.reconnu
+    ? identification.categorie
+    : (/\\bvolta\\b/i.test(String(ligue.name || '')) ? 'VOLTA' : null);
+
+  // La couverture FixtureOdds contient aussi des sports non FIFA :
+  // seuls les championnats explicitement reconnus FIFA/EA FC/VOLTA sont conservés.
+  if (!categorie) return null;
+
+  return {
+    id: String(f.id),
+    domicile: String(f.home),
+    exterieur: String(f.away),
+    championnat: String(ligue.name || ''),
+    categorie,
+    format: identification.reconnu ? identification.format : null,
+    date: new Date(horodatage).toISOString(),
+    source: 'FixtureOdds / 1xBet',
+    statut: 'AVANT_MATCH'
+  };
+}
+
 async function lireRencontres() {
   const couverture = await diagnostic();
   const rencontres = [], erreurs = [];
@@ -18,16 +45,8 @@ async function lireRencontres() {
         const data = await r.json();
         if (!Array.isArray(data.fixtures)) throw new Error('Format de rencontres non reconnu');
         for (const f of data.fixtures) {
-          if (!f.id || !f.home || !f.away || !Number.isFinite(Date.parse(f.startsAt))) continue;
-          if (Date.parse(f.startsAt) <= Date.now()) continue;
-          const identification = identifierFifaEsport({ league: ligue.name });
-          const categorie = identification.reconnu
-            ? identification.categorie
-            : (/\bvolta\b/i.test(ligue.name) ? 'VOLTA' : null);
-          uniques.set(String(f.id), { id: f.id, domicile: f.home, exterieur: f.away,
-            championnat: ligue.name, categorie, format: identification.format || null,
-            date: f.startsAt, source: 'FixtureOdds / 1xBet',
-            statut: 'AVANT_MATCH' });
+          const rencontre = normaliserFixture(f, ligue);
+          if (rencontre) uniques.set(rencontre.id, rencontre);
         }
       } catch (e) { erreurs.push({ ligue: ligue.name, erreur: e.message }); }
     }
@@ -39,3 +58,4 @@ async function lireRencontres() {
     dateSource: couverture.dateSource, remarque: 'Avant-match uniquement ; aucun score final fourni.' };
 }
 module.exports = lireRencontres;
+module.exports.normaliserFixture = normaliserFixture;
