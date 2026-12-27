@@ -18,6 +18,7 @@ assert.match(routerSource,/ON CONFLICT \(event_id\) DO NOTHING/);
 assert.match(routerSource,/code: 'RESULTAT_DEJA_ENREGISTRE'/);
 assert.match(routerSource,/return res\.status\(409\)/);
 assert.match(routerSource,/ROUTES_DIAGNOSTIC_PROTEGEES/);
+assert.match(routerSource,/diagnostic-fixtureodds/);
 assert.match(routerSource,/router\.use\(\(req, res, next\) => \{/);
 assert.match(routerSource,/const auth = verifierJetonResultats\(req\)/);
 assert.match(routerSource,/let derniereActualisationManuelle = 0/);
