@@ -19,4 +19,5 @@ assert.ok(scriptStart >= 0 && scriptEnd > scriptStart,'script applicatif trouvé
 new vm.Script(html.slice(scriptStart + 8, scriptEnd));
 assert.match(html,/id="fifa-save-result"/);
 assert.match(html,/id="fifa-admin-token"/);
+assert.match(html,/data\.code !== 'HISTORIQUE_INSUFFISANT'.*match\.categorie === 'FIFA 23'/);
 process.stdout.write('Archive FIFA : validation, agrégation, analyse et interface vérifiées.\n');
