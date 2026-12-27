@@ -17,6 +17,7 @@ const normaliserCandidatsOddsRelay = require('./lib/normaliser-matchs-oddsrelay'
 const { extraireChampionnat: extraireChampionnatFifa, extraireEquipes, identifierFifaEsport, estMatchFifaEsport, normaliserMatchFifa } = require('./lib/classifier-fifa-esport');
 
 const router = express.Router();
+const PORT = Number(process.env.PORT) || 10000;
 
 // La base FIFA peut être dédiée (FIFA_DATABASE_URL) ou partager
 // PostgreSQL avec ROSSO (DATABASE_URL). Les tables FIFA gardent
