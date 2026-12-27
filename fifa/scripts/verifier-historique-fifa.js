@@ -7,6 +7,9 @@ assert.equal(v.valide,true);assert.equal(h.validerResultat({...v.resultat,score_
 const stats=h.calculerStatistiques([{domicile:'Arsenal (Kolesya)',exterieur:'Chelsea (Stasyan)',score_domicile:3,score_exterieur:2,statut:'TERMINE'},{domicile:'Chelsea (Stasyan)',exterieur:'Arsenal (Kolesya)',score_domicile:1,score_exterieur:1,statut:'TERMINE'},{domicile:'Arsenal (Kolesya)',exterieur:'Liverpool (Senya)',score_domicile:2,score_exterieur:0,statut:'TERMINE'}]);
 const a=stats.find(x=>x.equipe==='Arsenal (Kolesya)'),b=stats.find(x=>x.equipe==='Chelsea (Stasyan)');assert.equal(a.matchs,3);assert.equal(a.victoires,2);assert.equal(b.matchs,2);assert.equal(b.nuls,1);
 assert.equal(h.construireAnalyse(a,b),null);
+const routerSource=fs.readFileSync(require.resolve('../router.js'),'utf8');
+assert.match(routerSource,/if \(!analyse\) return res\.status\(422\)/);
+assert.match(routerSource,/code: 'HISTORIQUE_INSUFFISANT'/);
 assert.equal(h.validerResultat({...v.resultat,score_domicile:null}).valide,false);
 const analyse=h.construireAnalyse({...a,matchs:10},{...b,matchs:10});assert.equal(analyse.succes,true);assert.equal(analyse.source,'Neon PostgreSQL / résultats enregistrés');assert.ok(analyse.avertissement.includes('ne garantissent'));assert.equal(h.normaliserNom(' Équipe  A '),'equipe a');
 const html=fs.readFileSync(require.resolve('../../public/fifa.html'),'utf8');
