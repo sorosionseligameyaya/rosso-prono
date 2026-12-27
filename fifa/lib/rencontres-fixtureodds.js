@@ -9,7 +9,7 @@ function normaliserFixture(f, ligue, maintenant = Date.now()) {
   const identification = identifierFifaEsport({ league: ligue.name });
   const categorie = identification.reconnu
     ? identification.categorie
-    : (/\\bvolta\\b/i.test(String(ligue.name || '')) ? 'VOLTA' : null);
+    : (/\bvolta\b/i.test(String(ligue.name || '')) ? 'VOLTA' : null);
 
   // La couverture FixtureOdds contient aussi des sports non FIFA :
   // seuls les championnats explicitement reconnus FIFA/EA FC/VOLTA sont conservés.
