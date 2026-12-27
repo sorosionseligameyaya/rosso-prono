@@ -2098,6 +2098,9 @@ router.get('/analyse-historique-fifa', async (req, res) => {
     const championnat = String(req.query.championnat || '').trim();
     if (!equipe1 || !equipe2 || historiqueFifa.normaliserNom(equipe1) === historiqueFifa.normaliserNom(equipe2))
       return res.status(400).json({ succes: false, erreur: 'Deux équipes différentes sont obligatoires.' });
+    if (!historiqueFifa.CATEGORIES.includes(categorie) || !championnat || championnat.length > 180)
+      return res.status(400).json({ succes: false, code: 'CONTEXTE_HISTORIQUE_REQUIS',
+        erreur: 'Une catégorie FIFA reconnue et un championnat précis sont obligatoires pour éviter de mélanger les historiques.' });
     await assurerTableHistoriqueFifa();
     const q = await poolNeon.query(`
       SELECT event_id, domicile, exterieur, championnat, categorie, format,
