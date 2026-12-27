@@ -20,5 +20,8 @@ assert.match(home, /\/fifa\.html/);
 console.log('Intégration FIFA : routes isolées, interface même origine et iframe externe supprimée.');
 
 assert.match(router, /historiqueFifa\.filtrerResultatsContexte\(rows, m\.categorie, m\.championnat\)/);
+assert.match(router, /etat\.donneesVerifiees = false/);
+assert.match(router, /candidatsNonVerifies: matchs\.length/);
+assert.match(router, /matchsConfirmes1xBet: 0/);
 assert.match(router, /CATEGORIE_NON_IDENTIFIEE/);
 assert.match(router, /statistiquesParCategorieLigue/);
