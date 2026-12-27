@@ -1,0 +1,17 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const router = fs.readFileSync('fifa/router.js', 'utf8');
+const server = fs.readFileSync('serveur.js', 'utf8');
+const page = fs.readFileSync('public/fifa.html', 'utf8');
+const home = fs.readFileSync('public/index.html', 'utf8');
+assert.match(server, /app\.use\(['"]\/api\/fifa['"],\s*fifaRouter\)/);
+assert.match(server, /require\(['"]\.\/fifa\/router['"]\)/);
+assert.match(router, /module\.exports\s*=\s*router/);
+assert.doesNotMatch(router, /app\.listen\s*\(/);
+assert.doesNotMatch(router, /router\.(?:get|post)\(['"]\/api\//);
+assert.match(page, /\/api\/fifa\/rencontres-fixtureodds/);
+assert.doesNotMatch(page, /fetch\(['"]\/api\/(?!fifa\/)/);
+assert.doesNotMatch(home, /<iframe/i);
+assert.match(home, /\/fifa\.html/);
+console.log('Intégration FIFA : routes isolées, interface même origine et iframe externe supprimée.');

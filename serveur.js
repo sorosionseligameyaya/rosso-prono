@@ -6,6 +6,7 @@ const path = require('path');
 const { Pool } = require('pg');
 
 const app = express();
+const fifaRouter = require('./fifa/router');
 const PORT = process.env.PORT || 10000;
 const API_BASE = 'https://api.football-data.org/v4';
 const TOKEN = process.env.FOOTBALL_DATA_TOKEN;
@@ -1474,6 +1475,8 @@ app.get('/api/analyse-erreurs', async (req, res) => {
     reponseErreur(res, error);
   }
 });
+app.use('/api/fifa', fifaRouter);
+
 app.use((req, res) => {
   res.status(404).json({
     succes: false,

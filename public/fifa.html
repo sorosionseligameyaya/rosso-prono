@@ -1,0 +1,1171 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>ROSSO PRONO — Espace FIFA / EA FC</title>
+
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #151f30;
+      --panel2: #1c2940;
+      --text: #f4f7fb;
+      --muted: #9baac0;
+      --green: #22c55e;
+      --blue: #38bdf8;
+      --border: #2b3a50;
+      --yellow: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 16px;
+      background: #101a2a;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .brand span { color: var(--green); }
+
+    .slogan {
+      color: var(--muted);
+      margin-top: 7px;
+      font-size: 12px;
+    }
+
+    nav {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 12px;
+      background: #101a2a;
+    }
+
+    nav button {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      background: var(--green);
+      color: #07140b;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 950px;
+      margin: auto;
+      padding: 18px 14px 40px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #153b32, #172c48);
+      border: 1px solid #285747;
+      border-radius: 15px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 { margin: 0 0 9px; font-size: 23px; }
+
+    .hero p {
+      color: #c5d6d1;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      color: var(--green);
+      margin-bottom: 5px;
+    }
+
+    .stat small { color: var(--muted); }
+
+    h2 { font-size: 19px; margin: 23px 0 12px; }
+
+    .category {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+      background: var(--panel);
+      padding: 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: var(--yellow);
+      background: #3b2d14;
+      padding: 6px 9px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .tag.ready {
+      color: var(--green);
+      background: #123522;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      background: #172438;
+      border-radius: 10px;
+      padding: 13px;
+      margin-top: 15px;
+    }
+
+    .hidden { display: none; }
+
+    .refresh {
+      border: none;
+      background: var(--green);
+      color: #06150b;
+      font-weight: bold;
+      padding: 11px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .refresh:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .match-card {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px;
+      margin-bottom: 11px;
+    }
+
+    .teams {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .teams span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .teams span:last-child { text-align: right; }
+
+    .versus {
+      color: var(--green);
+      flex: 0 !important;
+    }
+
+    .match-info {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+
+    .match-status {
+      display: inline-block;
+      color: var(--yellow);
+      background: #3b2d14;
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 10px;
+      margin-top: 9px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .form-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .form-grid input, .form-grid select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .filter {
+      width: 100%;
+      padding: 12px;
+      margin: 12px 0;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 22px 10px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 25px 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media(max-width: 420px) {
+      .hero h1 { font-size: 20px; }
+      .teams { font-size: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div style="margin-bottom:10px"><a href="/" style="color:#22c55e;text-decoration:none;font-weight:bold">← Retour à ROSSO PRONO</a></div>
+  <div class="brand">FIFA <span>PRONO</span></div>
+  <div class="slogan">L'ANALYSE AVANT LE HASARD.</div>
+</header>
+
+<nav>
+  <button class="active" data-page="accueil">Accueil</button>
+  <button data-page="matchs">Matchs</button>
+  <button data-page="analyses">Analyses</button>
+  <button data-page="pronostics">Pronostics</button>
+  <button data-page="stats">Statistiques</button>
+</nav>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <section id="accueil" class="page">
+
+    <div class="hero">
+      <h1>Bienvenue sur FIFA PRONO</h1>
+      <p>
+        Plateforme d'analyse des compétitions e-sport FIFA et EA Sports FC.
+        Les autres sports virtuels sont exclus des analyses.
+      </p>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <strong id="total-matchs">0</strong>
+        <small>Matchs disponibles</small>
+      </div>
+
+      <div class="stat">
+        <strong id="total-pronos">0</strong>
+        <small>Pronostics</small>
+      </div>
+    </div>
+
+    <h2>Nos catégories</h2>
+    <div id="categories"></div>
+
+    <div class="notice" id="etat-source">
+      Vérification de la source OddsRelay / 1xBet...
+    </div>
+
+  </section>
+
+  <!-- MATCHS -->
+  <section id="matchs" class="page hidden">
+
+    <h2>Matchs FIFA / EA Sports FC</h2>
+
+    <p class="muted">
+      Compétitions FIFA 23, FC 24, FC 25, FC 26 et formats associés.
+    </p>
+
+    <select id="filtre-categorie" class="filter">
+      <option value="">Toutes les catégories</option>
+      <option value="FIFA 23">FIFA 23</option>
+      <option value="FC 24">FC 24</option>
+      <option value="FC 25">FC 25</option>
+      <option value="FC 26">FC 26</option>
+      <option value="VOLTA">VOLTA</option>
+      <option value="Autres FIFA / EA FC">Autres FIFA / EA FC</option>
+    </select>
+
+    <div id="liste-matchs" class="card">
+      Chargement des matchs...
+    </div>
+
+    <button class="refresh" id="bouton-actualiser"
+      onclick="chargerDonnees(true)">
+      Actualiser
+    </button>
+
+  </section>
+  
+  <!-- ANALYSES -->
+  <section id="analyses" class="page hidden">
+
+    <h2>Analyses FIFA 23</h2>
+
+    <div class="card">
+      <p class="muted">Choisis deux équipes pour lancer leur analyse historique.</p>
+
+      <label>Première équipe</label>
+      <select id="equipe-fifa-1" class="filter"></select>
+
+      <label>Deuxième équipe</label>
+      <select id="equipe-fifa-2" class="filter"></select>
+
+      <button class="refresh" id="bouton-analyser-fifa" onclick="lancerAnalyseFifa()">
+        Analyser les deux équipes
+      </button>
+
+      <p id="message-analyse-fifa" class="muted" aria-live="polite">
+        Chargement des équipes...
+      </p>
+    </div>
+
+    <div id="resultat-analyse-fifa"></div>
+
+  </section>
+  
+  <!-- PRONOSTICS -->
+  <section id="pronostics" class="page hidden">
+
+    <h2>Pronostics automatiques</h2>
+
+    <div id="liste-pronostics" class="card">
+      Aucun pronostic disponible pour le moment.
+    </div>
+
+  </section>
+
+  <!-- STATISTIQUES -->
+  <section id="stats" class="page hidden">
+
+    <h2>Statistiques</h2>
+
+    <div class="card">
+      <h3>Archive des résultats FIFA</h3>
+      <p class="muted">Enregistre les scores finaux connus. Les statistiques seront calculées uniquement à partir de ces résultats.</p>
+      <p id="archive-fifa-resume" class="notice">Chargement de l’archive...</p>
+      <div class="form-grid">
+        <label>Code administrateur (FIFA_RESULTATS_TOKEN)
+          <input id="fifa-admin-token" type="password" autocomplete="off" placeholder="Code configuré dans Render">
+        </label>
+        <label>Identifiant du match
+          <input id="fifa-result-id" placeholder="ID OddsRelay ou référence unique">
+        </label>
+        <label>Équipe à domicile
+          <input id="fifa-result-home" placeholder="Nom exact de l’équipe">
+        </label>
+        <label>Équipe à l’extérieur
+          <input id="fifa-result-away" placeholder="Nom exact de l’équipe">
+        </label>
+        <label>Score domicile
+          <input id="fifa-result-score-home" type="number" min="0" max="99" step="1" required>
+        </label>
+        <label>Score extérieur
+          <input id="fifa-result-score-away" type="number" min="0" max="99" step="1" required>
+        </label>
+        <label>Compétition
+          <input id="fifa-result-league" placeholder="Nom de la compétition">
+        </label>
+        <label>Catégorie
+          <select id="fifa-result-category" class="filter">
+            <option>VOLTA</option><option>FIFA 23</option><option>FC 24</option><option>FC 25</option><option>FC 26</option><option>Autres FIFA / EA FC</option>
+          </select>
+        </label>
+        <label>Date du match
+          <input id="fifa-result-date" type="datetime-local">
+        </label>
+      </div>
+      <button class="refresh" id="fifa-save-result" type="button">Enregistrer le résultat final</button>
+      <p id="fifa-result-message" class="muted" aria-live="polite"></p>
+      <p class="notice">Une saisie manuelle n’est pas une vérification indépendante du fournisseur. N’enregistre que des scores finaux confirmés.</p>
+    </div>
+    <div id="statistiques" class="card">
+      <h3>Derniers résultats enregistrés</h3>
+      <div id="fifa-result-list">Aucun résultat chargé.</div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  FIFA PRONO · Version <span id="version">4.7.0</span>
+  · <a href="/api/fifa/diagnostic-oddsrelay-devis" target="_blank" rel="noopener">Vérifier les devis 1xBet (sans dépense)</a>
+  · Aucun pari n'est garanti.
+</footer>
+
+<script>
+
+  const pages = document.querySelectorAll('.page');
+  const boutons = document.querySelectorAll('nav button');
+
+  let tousLesMatchs = [];
+
+  const categories = [
+    'FIFA 23',
+    'FC 24',
+    'FC 25',
+    'FC 26',
+    'VOLTA',
+    'Autres FIFA / EA FC'
+  ];
+
+  // NAVIGATION
+  boutons.forEach(bouton => {
+    bouton.addEventListener('click', () => {
+
+      pages.forEach(page => page.classList.add('hidden'));
+      boutons.forEach(b => b.classList.remove('active'));
+
+      document.getElementById(bouton.dataset.page)
+        .classList.remove('hidden');
+
+      bouton.classList.add('active');
+
+      if (bouton.dataset.page === 'matchs') {
+        afficherMatchs();
+      }
+
+      if (bouton.dataset.page === 'analyses') {
+        chargerEquipesFifa();
+      }
+    });
+  });
+  
+
+  // CREATION SECURISEE D'UN ELEMENT TEXTE
+  function creerElement(tag, classe, contenu) {
+    const element = document.createElement(tag);
+
+    if (classe) element.className = classe;
+
+    if (contenu !== undefined) {
+      element.textContent = contenu;
+    }
+
+    return element;
+  }
+
+  // FORMAT DATE
+  function formaterDate(date) {
+    if (!date) return 'Horaire non disponible';
+
+    const valeur = new Date(date);
+
+    if (Number.isNaN(valeur.getTime())) {
+      return 'Horaire non disponible';
+    }
+
+    return valeur.toLocaleString('fr-FR', {
+      timeZone: 'Africa/Abidjan',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  // AFFICHAGE DES CATEGORIES
+  function afficherCategories() {
+
+    const zone = document.getElementById('categories');
+    zone.replaceChildren();
+
+    categories.forEach(nom => {
+
+      const total = tousLesMatchs.filter(
+        m => m.categorie === nom
+      ).length;
+
+      const ligne = creerElement('div', 'category');
+
+      const titre = creerElement('strong', '', nom);
+
+      const badge = creerElement(
+        'span',
+        total > 0 ? 'tag ready' : 'tag',
+        total > 0 ? total + ' match(s)' : 'En attente'
+      );
+
+      ligne.append(titre, badge);
+      zone.appendChild(ligne);
+    });
+  }
+
+  // AFFICHAGE DES MATCHS
+  function afficherMatchs() {
+
+    const zone = document.getElementById('liste-matchs');
+
+    const filtre = document.getElementById(
+      'filtre-categorie'
+    ).value;
+
+    const liste = filtre
+      ? tousLesMatchs.filter(m => m.categorie === filtre)
+      : tousLesMatchs;
+
+    zone.replaceChildren();
+
+    if (!liste.length) {
+
+      zone.appendChild(
+        creerElement(
+          'div',
+          'empty',
+          tousLesMatchs.length
+            ? 'Aucun match dans cette catégorie.'
+            : 'Aucun match virtuel disponible pour le moment.'
+        )
+      );
+
+      return;
+    }
+
+    liste.forEach(match => {
+
+      const carte = creerElement('div', 'match-card');
+
+      const equipes = creerElement('div', 'teams');
+
+      equipes.append(
+        creerElement('span', '', match.domicile),
+        creerElement('span', 'versus', 'VS'),
+        creerElement('span', '', match.exterieur)
+      );
+
+      const infos = creerElement('div', 'match-info');
+
+      infos.textContent =
+        'Championnat : ' + (match.championnat || 'Non renseigné') +
+        '\nÉdition : ' + (match.edition || match.categorie || 'Non précisée') +
+        '\nFormat : ' + (match.format || 'Non précisé') +
+        '\nCatégorie : ' + (match.categorie || 'Non classée') +
+        '\nDate : ' + formaterDate(match.date) +
+        '\nIdentifiant : ' + (match.id || 'Non disponible');
+
+      infos.style.whiteSpace = 'pre-line';
+
+      const statut = creerElement(
+        'span',
+        'match-status',
+        match.couverture_1xbet_verifiee
+          ? 'Cotes 1xBet vérifiées'
+          : 'Événement détecté · cotes non vérifiées'
+      );
+      const boutonAnalyse = creerElement('button', 'refresh', 'Analyser ce match');
+      boutonAnalyse.type = 'button';
+      boutonAnalyse.addEventListener('click', () => analyserMatchDecouvert(match));
+      const zoneAnalyse = creerElement('div', 'match-analysis hidden');
+      carte.append(equipes, infos, statut, boutonAnalyse, zoneAnalyse);
+      zone.appendChild(carte);
+
+    });
+  }
+
+  // Analyse d'un match découvert : uniquement si les deux équipes
+  // existent dans l'archive historique. Aucune statistique n'est inventée.
+  async function analyserMatchDecouvert(match) {
+    const carte = [...document.querySelectorAll('.match-card')].find(el =>
+      el.textContent.includes(match.domicile) && el.textContent.includes(match.exterieur)
+    );
+    const zone = carte ? carte.querySelector('.match-analysis') : null;
+    const bouton = carte ? carte.querySelector('button.refresh') : null;
+    if (!zone || !bouton) return;
+    zone.classList.remove('hidden');
+    zone.textContent = 'Recherche des statistiques historiques...';
+    bouton.disabled = true;
+    try {
+      const params = new URLSearchParams({
+        equipe1: match.domicile,
+        equipe2: match.exterieur,
+        categorie: match.categorie || '',
+        championnat: match.championnat || ''
+      });
+      let response = await fetch('/api/fifa/analyse-historique-fifa?' + params.toString());
+      let data = await response.json();
+      if (!response.ok && response.status === 404 && match.categorie === 'FIFA 23') {
+        const fallback = new URLSearchParams({ equipe1: match.domicile, equipe2: match.exterieur });
+        response = await fetch('/api/fifa/analyse-fifa23?' + fallback.toString());
+        data = await response.json();
+      }
+      if (!response.ok || !data.succes) throw new Error(data.erreur || 'Historique indisponible.');
+      zone.replaceChildren();
+      zone.append(
+        creerElement('strong', '', data.source || 'Analyse historique indicative'),
+        creerElement('p', 'muted', match.domicile + ' : ' + data.equipe1.taux_victoires + '% de victoires sur ' + data.equipe1.matchs + ' matchs.'),
+        creerElement('p', 'muted', match.exterieur + ' : ' + data.equipe2.taux_victoires + '% de victoires sur ' + data.equipe2.matchs + ' matchs.'),
+        creerElement('p', 'muted', 'Buts attendus : ' + data.buts_attendus.equipe1 + ' – ' + data.buts_attendus.equipe2 + ' (historique).'),
+        creerElement('p', 'muted', 'Tendances : +1,5 ' + data.tendances_historiques.plus_de_1_5 + '% · +2,5 ' + data.tendances_historiques.plus_de_2_5 + '% · BTTS ' + data.tendances_historiques.btts + '%.'),
+        creerElement('p', 'notice', data.avertissement || 'Les statistiques passées ne garantissent aucun résultat.')
+      );
+    } catch (error) {
+      zone.textContent = error.message + ' Aucune analyse prédictive ne sera fabriquée sans historique correspondant.';
+    } finally { bouton.disabled = false; }
+  }
+
+  // CHARGEMENT DES DONNEES
+  async function chargerDonnees(force = false) {
+
+    const bouton = document.getElementById(
+      'bouton-actualiser'
+    );
+
+    const zone = document.getElementById('liste-matchs');
+
+    bouton.disabled = true;
+    bouton.textContent = 'Actualisation...';
+
+    zone.textContent = 'Récupération des matchs...';
+
+    try {
+
+      const url = force
+        ? '/api/fifa/actualiser'
+        : '/api/fifa/matchs';
+
+      const response = await fetch(url);
+
+      const data = await response.json();
+
+      if (!response.ok || !data.succes) {
+        throw new Error(data.erreur || 'Erreur de récupération');
+      }
+
+      tousLesMatchs = Array.isArray(data.matchs)
+        ? data.matchs
+        : [];
+
+      document.getElementById('total-matchs').textContent =
+        data.total_virtuels ?? data.total ?? tousLesMatchs.length;
+
+      afficherCategories();
+      afficherMatchs();
+
+      document.getElementById('etat-source').textContent = String(data.source || '').startsWith('OddsRelay')
+        ? (tousLesMatchs.length
+          ? 'Source : OddsRelay · ' + tousLesMatchs.length + ' événements FIFA détectés gratuitement. Cotes 1xBet non vérifiées.'
+          : 'Aucun événement FIFA / EA FC détecté pour le moment. Aucun crédit OddsRelay dépensé.')
+        : (data.cache_secours
+          ? 'MODE SECOURS : cache Neon récent · ' + tousLesMatchs.length + ' matchs. Quota PulseScore épuisé.'
+          : 'Source : PulseScore | ' + tousLesMatchs.length + ' matchs virtuels récupérés.');
+
+    } catch (error) {
+
+      zone.textContent =
+        'Erreur : ' + error.message;
+
+      document.getElementById('etat-source').textContent =
+        'Connexion aux données momentanément indisponible.';
+
+    } finally {
+
+      bouton.disabled = false;
+      bouton.textContent = 'Actualiser';
+
+    }
+  }
+
+  // ARCHIVE DES RESULTATS : stockage Neon, saisie protégée par jeton serveur.
+  async function chargerArchiveFifa() {
+    const resume = document.getElementById('archive-fifa-resume');
+    const liste = document.getElementById('fifa-result-list');
+    if (!resume || !liste) return;
+    try {
+      const response = await fetch('/api/fifa/historique-fifa');
+      const data = await response.json();
+      if (!response.ok || !data.succes) throw new Error(data.erreur || 'Archive indisponible.');
+      resume.textContent = data.total + ' résultat(s) final(aux) enregistré(s) dans Neon.';
+      liste.replaceChildren();
+      if (!data.resultats.length) liste.textContent = 'Aucun score final enregistré. L’archive commencera à se construire après les premières saisies.';
+      else data.resultats.forEach(r => liste.appendChild(creerElement('p', 'muted',
+        r.date_match + ' · ' + r.categorie + ' · ' + r.championnat + ' : ' +
+        r.domicile + ' ' + r.score_domicile + '–' + r.score_exterieur + ' ' + r.exterieur +
+        ' · saisie ' + r.source_saisie)));
+    } catch (error) { resume.textContent = error.message; liste.textContent = 'Vérifie la connexion à Neon.'; }
+  }
+
+  async function enregistrerResultatFifa() {
+    const message = document.getElementById('fifa-result-message');
+    const bouton = document.getElementById('fifa-save-result');
+    const valeur = id => document.getElementById(id).value.trim();
+    const dateLocale = valeur('fifa-result-date');
+    let date;
+    try { date = dateLocale ? new Date(dateLocale).toISOString() : new Date().toISOString(); }
+    catch (_) { message.textContent = 'Date du match invalide.'; return; }
+    if (!valeur('fifa-result-score-home') || !valeur('fifa-result-score-away')) {
+      message.textContent = 'Renseigne les deux scores finaux.';
+      return;
+    }
+    const corps = {
+      event_id: valeur('fifa-result-id'), domicile: valeur('fifa-result-home'),
+      exterieur: valeur('fifa-result-away'),
+      score_domicile: Number(valeur('fifa-result-score-home')),
+      score_exterieur: Number(valeur('fifa-result-score-away')),
+      championnat: valeur('fifa-result-league'),
+      categorie: valeur('fifa-result-category'), date
+    };
+    bouton.disabled = true; message.textContent = 'Enregistrement du résultat...';
+    try {
+      const response = await fetch('/api/fifa/historique-fifa/resultats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + valeur('fifa-admin-token') },
+        body: JSON.stringify(corps)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.succes) throw new Error(data.erreur || 'Enregistrement refusé.');
+      message.textContent = data.message;
+      ['fifa-result-id','fifa-result-home','fifa-result-away','fifa-result-score-home','fifa-result-score-away','fifa-result-league'].forEach(id => document.getElementById(id).value = '');
+      await chargerArchiveFifa();
+    } catch (error) { message.textContent = error.message; }
+    finally { bouton.disabled = false; }
+  }
+  document.getElementById('fifa-save-result').addEventListener('click', enregistrerResultatFifa);
+  chargerArchiveFifa();
+
+  // FILTRE
+  document.getElementById('filtre-categorie')
+    .addEventListener('change', afficherMatchs);
+
+  // VERSION SERVEUR
+  async function chargerStatut() {
+
+    try {
+
+      const response = await fetch('/api/fifa/statut');
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      if (data.version) {
+        document.getElementById('version').textContent = data.version;
+        document.title = 'FIFA PRONO V' + data.version;
+      }
+
+      const zoneEtat = document.getElementById('etat-source');
+      const pulse = data.pulseScore || {};
+
+      if (data.oddsrelay_configuree) {
+        zoneEtat.textContent = data.total_matchs > 0
+          ? 'Source active : OddsRelay · ' + data.total_matchs + ' événements FIFA détectés gratuitement. Les cotes 1xBet restent non vérifiées.'
+          : (data.derniere_erreur || 'OddsRelay configuré · Recherche gratuite des événements FIFA en cours.');
+      } else if (data.quota_mensuel_epuise) {
+        zoneEtat.textContent = 'QUOTA MENSUEL PULSESCORE ÉPUISÉ. Les appels sont bloqués pour protéger le quota. ' +
+          (data.cache_matchs_perime ? 'Aucun cache de matchs assez récent pour pronostiquer.' : 'Le cache Neon récent peut être consulté avec avertissement.');
+      } else if (pulse.dernierStatutHttp === 429) {
+        const details = [
+          pulse.message || 'Limitation de requêtes par PulseScore.',
+          pulse.retryAfter ? 'Nouvel essai indiqué : ' + pulse.retryAfter + '.' : '',
+          pulse.quotaRestant !== null && pulse.quotaRestant !== undefined
+            ? 'Quota restant : ' + pulse.quotaRestant + '.'
+            : ''
+        ].filter(Boolean).join(' ');
+        zoneEtat.textContent = 'PULSESCORE INDISPONIBLE (HTTP 429). ' + details;
+      } else if (pulse.dernierStatutHttp && pulse.dernierStatutHttp >= 400) {
+        zoneEtat.textContent =
+          'Erreur PulseScore (HTTP ' + pulse.dernierStatutHttp + '). ' +
+          (pulse.message || data.derniere_erreur || 'Vérification nécessaire.');
+      } else if (data.donnees_verifiees && data.total_matchs > 0) {
+        zoneEtat.textContent =
+          'Source : PulseScore · ' + data.total_matchs + ' matchs vérifiés.';
+      } else if (data.derniere_erreur) {
+        zoneEtat.textContent = data.derniere_erreur;
+      } else if (!data.source_configuree) {
+        zoneEtat.textContent = 'Clé API OddsRelay / 1xBet non configurée.';
+      } else {
+        zoneEtat.textContent = 'Source configurée · En attente de données vérifiées.';
+      }
+
+    } catch (error) {
+      document.getElementById('etat-source').textContent =
+        'Statut du serveur momentanément indisponible.';
+    }
+  }
+
+  // =====================================
+  // ANALYSES FIFA 23
+  // =====================================
+
+  let equipesFifaChargees = false;
+  let equipesFifaEnChargement = false;
+
+  async function chargerEquipesFifa() {
+    if (equipesFifaChargees || equipesFifaEnChargement) return;
+    equipesFifaEnChargement = true;
+
+    const message = document.getElementById('message-analyse-fifa');
+    const select1 = document.getElementById('equipe-fifa-1');
+    const select2 = document.getElementById('equipe-fifa-2');
+
+    try {
+      message.textContent = 'Chargement des équipes...';
+
+      const response = await fetch('/api/fifa/statistiques-fifa23');
+      const data = await response.json();
+
+      if (!response.ok || !data.succes ||
+          !Array.isArray(data.statistiques) ||
+          data.statistiques.length < 2) {
+        throw new Error('Liste des équipes indisponible.');
+      }
+
+      select1.replaceChildren();
+      select2.replaceChildren();
+
+      data.statistiques.forEach((equipe) => {
+        const nom = equipe.equipe;
+
+        if (!nom) return;
+
+        const option1 = document.createElement('option');
+        option1.value = nom;
+        option1.textContent = nom;
+
+        const option2 = document.createElement('option');
+        option2.value = nom;
+        option2.textContent = nom;
+
+        select1.appendChild(option1);
+        select2.appendChild(option2);
+      });
+
+      if (select2.options.length > 1) {
+        select2.selectedIndex = 1;
+      }
+
+      equipesFifaChargees = true;
+
+      const ageCache = Number(data.age_cache_ms);
+      const ageLisible = Number.isFinite(ageCache) && ageCache >= 0
+        ? ageCache < 60000
+          ? 'moins d’une minute'
+          : ageCache < 3600000
+            ? Math.floor(ageCache / 60000) + ' min'
+            : Math.floor(ageCache / 3600000) + ' h'
+        : null;
+
+      const etatCache = data.cache_perime_utilise
+        ? 'Cache ancien utilisé — actualisation indisponible'
+        : data.cache_frais
+          ? 'Cache Neon à jour'
+          : data.stockage_cache_disponible === false
+            ? 'Données récupérées sans cache Neon'
+            : 'Données récupérées depuis PulseScore';
+
+      const etatArchive = data.archive_complete === false
+        ? 'Archive partielle (' + (data.pages_parcourues || 0) +
+          '/' + (data.pages_annoncees || '?') + ' pages)'
+        : data.archive_complete === true
+          ? 'Archive complète selon les pages annoncées'
+          : null;
+
+      message.textContent = [
+        select1.options.length + ' équipes disponibles.',
+        etatCache,
+        ageLisible ? 'Âge : ' + ageLisible : null,
+        etatArchive
+      ].filter(Boolean).join(' · ');
+
+    } catch (error) {
+      message.textContent =
+        'Impossible de charger les équipes. Réessaie plus tard.';
+      console.error(error);
+    } finally {
+      equipesFifaEnChargement = false;
+    }
+  }
+
+  async function lancerAnalyseFifa() {
+    const equipe1 = document.getElementById('equipe-fifa-1').value;
+    const equipe2 = document.getElementById('equipe-fifa-2').value;
+    const message = document.getElementById('message-analyse-fifa');
+    const resultat = document.getElementById('resultat-analyse-fifa');
+    const bouton = document.getElementById('bouton-analyser-fifa');
+
+    if (!equipe1 || !equipe2) {
+      message.textContent = 'Choisis deux équipes.';
+      return;
+    }
+
+    if (equipe1 === equipe2) {
+      message.textContent = 'Choisis deux équipes différentes.';
+      return;
+    }
+
+    bouton.disabled = true;
+    message.textContent = 'Analyse en cours...';
+    resultat.replaceChildren();
+
+    try {
+      const parametres = new URLSearchParams({
+        equipe1: equipe1,
+        equipe2: equipe2
+      });
+
+      const response = await fetch(
+        '/api/fifa/analyse-fifa23?' + parametres.toString()
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.succes) {
+        throw new Error(data.erreur || 'Analyse indisponible.');
+      }
+
+      const titre = creerElement('h3', '', 'Résultat de l’analyse');
+      resultat.appendChild(titre);
+
+      const equipes = creerElement('div', 'grid');
+      const blocEquipe1 = creerElement('div', 'card');
+      const blocEquipe2 = creerElement('div', 'card');
+
+      blocEquipe1.append(
+        creerElement('strong', '', data.equipe1.equipe),
+        creerElement('p', 'muted',
+          data.equipe1.matchs + ' matchs dans l’archive · ' +
+          data.equipe1.taux_victoires + ' % de victoires · ' +
+          (data.fiabilite?.equipe1 || 'Fiabilité non évaluée'))
+      );
+
+      blocEquipe2.append(
+        creerElement('strong', '', data.equipe2.equipe),
+        creerElement('p', 'muted',
+          data.equipe2.matchs + ' matchs dans l’archive · ' +
+          data.equipe2.taux_victoires + ' % de victoires · ' +
+          (data.fiabilite?.equipe2 || 'Fiabilité non évaluée'))
+      );
+
+      equipes.append(blocEquipe1, blocEquipe2);
+      resultat.appendChild(equipes);
+
+      const buts = creerElement('div', 'card');
+      buts.appendChild(creerElement('h3', '', 'Buts attendus (estimation historique)'));
+      buts.appendChild(creerElement('p', '',
+        data.buts_attendus.equipe1 + ' – ' +
+        data.buts_attendus.equipe2 +
+        ' · Total estimé : ' + data.buts_attendus.total
+      ));
+      resultat.appendChild(buts);
+
+      const tendances = creerElement('div', 'card');
+      tendances.appendChild(creerElement('h3', '', 'Tendances historiques'));
+      tendances.append(
+        creerElement('p', '',
+          'Plus de 1,5 but : ' + data.tendances_historiques.plus_de_1_5 + ' %'),
+        creerElement('p', '',
+          'Plus de 2,5 buts : ' + data.tendances_historiques.plus_de_2_5 + ' %'),
+        creerElement('p', '',
+          'Les deux équipes marquent : ' + data.tendances_historiques.btts + ' %')
+      );
+      resultat.appendChild(tendances);
+
+      const avantages = creerElement('div', 'card');
+      avantages.appendChild(creerElement('h3', '', 'Comparaison'));
+      avantages.append(
+        creerElement('p', '', 'Meilleur taux de victoires : ' + data.avantages.victoires),
+        creerElement('p', '', 'Meilleure attaque : ' + data.avantages.attaque),
+        creerElement('p', '', 'Meilleure défense : ' + data.avantages.defense)
+      );
+      resultat.appendChild(avantages);
+
+      const qualite = data.qualite_donnees;
+      if (qualite) {
+        const blocQualite = creerElement('div', 'card');
+        blocQualite.appendChild(creerElement('h3', '', 'Qualité des données'));
+        const niveaux = {
+          correct: 'Échantillon correct',
+          limite: 'Échantillon limité',
+          faible: 'Échantillon faible',
+          invalide: 'Échantillon invalide'
+        };
+        blocQualite.appendChild(creerElement(
+          'p',
+          'muted',
+          (niveaux[qualite.niveau_echantillon] || 'Qualité non évaluée') +
+          (qualite.matchs_echantillon_minimum !== null
+            ? ' · Minimum : ' + qualite.matchs_echantillon_minimum + ' matchs'
+            : '')
+        ));
+        (qualite.avertissements || []).forEach(texte => {
+          blocQualite.appendChild(creerElement('p', 'notice', texte));
+        });
+        blocQualite.appendChild(creerElement('p', 'muted', qualite.interpretation || ''));
+        resultat.appendChild(blocQualite);
+      }
+
+      const avertissements = [
+        data.avertissement,
+        data.avertissement_cache,
+        data.avertissement_stockage_cache
+      ].filter(Boolean);
+
+      if (data.cache_perime_utilise) {
+        const alerteCache = creerElement(
+          'p',
+          'notice',
+          'MODE SECOURS : anciennes statistiques du cache affichées. Vérifie leur date avant toute utilisation.'
+        );
+        resultat.appendChild(alerteCache);
+      }
+
+      const avertissement = creerElement(
+        'p',
+        'notice',
+        avertissements.join(' ')
+          || 'Ces chiffres décrivent le passé et ne garantissent aucun résultat.'
+      );
+      resultat.appendChild(avertissement);
+
+      message.textContent = 'Analyse terminée.';
+
+    } catch (error) {
+      message.textContent =
+        error.message || 'Une erreur est survenue.';
+      console.error(error);
+    } finally {
+      bouton.disabled = false;
+    }
+  }
+  
+  // PRONOSTICS
+  async function chargerPronostics() {
+
+    try {
+
+      const response = await fetch('/api/fifa/pronostics');
+      const data = await response.json();
+
+      const zone = document.getElementById('liste-pronostics');
+
+      zone.replaceChildren();
+
+      zone.appendChild(
+        creerElement(
+          'p',
+          '',
+          data.message || 'Aucun pronostic disponible.'
+        )
+      );
+
+      document.getElementById('total-pronos').textContent =
+        data.total || 0;
+
+    } catch (error) {
+      console.log('Pronostics indisponibles.');
+    }
+  }
+// INITIALISATION
+async function initialiser() {
+
+  // Charger les matchs d'abord, puis lire le statut mis à jour
+  // pour afficher le vrai message PulseScore (notamment HTTP 429).
+  await chargerDonnees();
+  await chargerStatut();
+  await chargerPronostics();
+
+}
+
+initialiser();
+
+</script>
+
+<section id="fixture-public" style="padding:16px;margin:12px;border:1px solid #64748b;border-radius:12px">
+<h2>Rencontres FIFA — couverture publique</h2>
+<p>Source indépendante FixtureOdds / 1xBet. Avant-match uniquement.</p>
+<button id="actualiser-fixture-public" type="button">Actualiser</button>
+<div id="liste-fixture-public" aria-live="polite">Chargement…</div>
+</section>
+<script>
+(async function () {
+  const zone = document.getElementById('liste-fixture-public');
+  async function charger() {
+    zone.textContent = 'Chargement…';
+    try {
+      const r = await fetch('/api/fifa/rencontres-fixtureodds');
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erreur || 'Source indisponible');
+      zone.replaceChildren();
+      if (!d.rencontres.length) zone.textContent = 'Aucune rencontre FIFA disponible dans la couverture consultée.';
+      for (const m of d.rencontres) {
+        const p = document.createElement('p');
+        p.textContent = m.domicile + ' – ' + m.exterieur + ' · ' + m.championnat + ' · ' + new Date(m.date).toLocaleString('fr-FR');
+        zone.appendChild(p);
+      }
+      if (d.erreurs.length || d.liguesNonParcourues) {
+        const p = document.createElement('p');
+        p.textContent = 'Couverture partielle : ' + d.erreurs.length + ' erreur(s), ' + d.liguesNonParcourues + ' ligue(s) non parcourue(s).';
+        zone.appendChild(p);
+      }
+    } catch (e) { zone.textContent = 'Erreur : ' + e.message; }
+  }
+  document.getElementById('actualiser-fixture-public').addEventListener('click', charger);
+  await charger();
+})();
+</script>
+</body>
+</html>
