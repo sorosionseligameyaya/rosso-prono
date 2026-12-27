@@ -103,7 +103,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
       title="FIFA PRONO — espace FIFA et EA SPORTS FC"
       loading="lazy"
       referrerpolicy="strict-origin-when-cross-origin"
-      style="display:block;width:100%;height:calc(100vh - 180px);min-height:1050px;border:0;background:#0b1220"
+      allow="fullscreen" style="display:block;width:100%;height:82vh;min-height:680px;border:0;background:#0b1220"
     ></iframe>
   </div>
   <p class="muted">Si l'espace FIFA ne s'affiche pas, ouvre directement <a href="https://fifa-prono.onrender.com" target="_blank" rel="noopener" style="color:#e32636">FIFA PRONO</a>.</p>
@@ -300,7 +300,7 @@ function selectionnerMatch(index) {
   document.getElementById('nom-d').value = m.domicile || '';
   document.getElementById('nom-e').value = m.exterieur || '';
 
-  ouvrirPage('analyse', document.querySelectorAll('nav button')[2]);
+  ouvrirPage('analyse', document.querySelector('nav button[onclick*="ouvrirPage(\'analyse\'"]'));
   lancerAnalyse();
 }
 
