@@ -3,8 +3,13 @@ const CATEGORIES = ['FIFA 23', 'FC 24', 'FC 25', 'FC 26', 'VOLTA', 'Autres FIFA 
 function normaliserNom(nom) { return String(nom || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function validerResultat(entree = {}) {
  const eventId=String(entree.event_id||'').trim(), domicile=String(entree.domicile||'').trim(), exterieur=String(entree.exterieur||'').trim(), championnat=String(entree.championnat||'').trim(), categorie=String(entree.categorie||'').trim();
- const scoreDomicile=Number(entree.score_domicile), scoreExterieur=Number(entree.score_exterieur), date=entree.date?new Date(entree.date):null;
- if(!entree.date || date === null)return{valide:false,erreur:'Date réelle du match obligatoire.'};
+ const scoreDomicile=Number(entree.score_domicile), scoreExterieur=Number(entree.score_exterieur);
+ const dateTexte=typeof entree.date==='string'?entree.date:'';
+ const iso=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.exec(dateTexte);
+ const date=iso?new Date(dateTexte):null;
+ const calendrierValide=!!iso&&Number(iso[2])>=1&&Number(iso[2])<=12&&Number(iso[3])>=1&&Number(iso[3])<=31&&Number(iso[4])<=23&&Number(iso[5])<=59&&Number(iso[6])<=59&&new Date(Date.UTC(Number(iso[1]),Number(iso[2])-1,Number(iso[3]))).getUTCDate()===Number(iso[3])&&Number.isFinite(date.getTime());
+ if(!dateTexte)return{valide:false,erreur:'Date réelle du match obligatoire.'};
+ if(!calendrierValide)return{valide:false,erreur:'Date du match invalide : utilise une date ISO réelle avec heure.'};
  if(entree.score_domicile == null || entree.score_exterieur == null || String(entree.score_domicile).trim()==='' || String(entree.score_exterieur).trim()==='')return{valide:false,erreur:'Scores requis.'};
  if(!eventId||eventId.length>150)return{valide:false,erreur:'Identifiant de match requis (150 caractères maximum).'};
  if(!domicile||!exterieur||domicile.length>100||exterieur.length>100)return{valide:false,erreur:'Les deux équipes sont obligatoires (100 caractères maximum).'};
