@@ -4,24 +4,27 @@ const { spawn } = require('node:child_process');
 
 const port = 19000 + (process.pid % 1000);
 const base = 'http://127.0.0.1:' + port;
+let sortie = '';
 const child = spawn(process.execPath, ['serveur.js'], {
   cwd: process.cwd(),
   env: { ...process.env, PORT: String(port), DATABASE_URL: '', FIFA_DATABASE_URL: '', FOOTBALL_DATA_TOKEN: '' },
-  stdio: 'ignore'
+  stdio: ['ignore', 'pipe', 'pipe']
 });
+child.stdout.on('data', data => { sortie += data.toString(); });
+child.stderr.on('data', data => { sortie += data.toString(); });
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function attendreServeur() {
   let derniereErreur;
   for (let i = 0; i < 30; i++) {
-    if (child.exitCode !== null) throw new Error('Le serveur ROSSO s’est arrêté au démarrage.');
+    if (child.exitCode !== null) throw new Error('Le serveur ROSSO s’est arrêté au démarrage (code ' + child.exitCode + ').\n' + sortie);
     try {
       const response = await fetch(base + '/sante', { signal: AbortSignal.timeout(1000) });
       if (response.ok) return;
     } catch (error) { derniereErreur = error; }
     await pause(250);
   }
-  throw derniereErreur || new Error('Délai dépassé au démarrage de ROSSO PRONO.');
+  throw new Error('Délai dépassé au démarrage de ROSSO PRONO.\n' + sortie + (derniereErreur ? '\n' + derniereErreur.message : ''));
 }
 
 async function main() {
