@@ -27,6 +27,7 @@ const ROUTES_DIAGNOSTIC_PROTEGEES = [
   /^\/diagnostic-oddsrelay-devis$/,
   /^\/diagnostic-oddsrelay$/,
   /^\/diagnostic-pulsescore$/,
+  /^\/diagnostic-fixtureodds$/,
   /^\/diagnostic-evenement\//,
   /^\/diagnostic-resultats$/,
   /^\/diagnostic-fifa23$/,
