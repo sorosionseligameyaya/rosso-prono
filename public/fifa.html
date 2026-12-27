@@ -446,7 +446,7 @@
           </select>
         </label>
         <label>Date du match
-          <input id="fifa-result-date" type="datetime-local">
+          <input id="fifa-result-date" type="datetime-local" required>
         </label>
       </div>
       <button class="refresh" id="fifa-save-result" type="button">Enregistrer le résultat final</button>
@@ -781,7 +781,8 @@
     const valeur = id => document.getElementById(id).value.trim();
     const dateLocale = valeur('fifa-result-date');
     let date;
-    try { date = dateLocale ? new Date(dateLocale).toISOString() : new Date().toISOString(); }
+    if (!dateLocale) { message.textContent = 'Renseigne la date et l’heure réelles du match.'; return; }
+    try { date = new Date(dateLocale).toISOString(); }
     catch (_) { message.textContent = 'Date du match invalide.'; return; }
     if (!valeur('fifa-result-score-home') || !valeur('fifa-result-score-away')) {
       message.textContent = 'Renseigne les deux scores finaux.';
