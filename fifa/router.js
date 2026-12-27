@@ -1704,7 +1704,7 @@ router.get('/analyse-fifa23', async (req, res) => {
     // Appel interne local : évite un détour par le domaine public Render
     // et les délais supplémentaires d'un auto-appel externe.
     const url =
-      'http://127.0.0.1:' + PORT + '/api/statistiques-fifa23';
+      'http://127.0.0.1:' + PORT + '/api/fifa/statistiques-fifa23';
 
     const response = await fetch(url, {
       // L'archive peut nécessiter plusieurs appels PulseScore séquentiels.
