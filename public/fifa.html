@@ -674,7 +674,12 @@
         response = await fetch('/api/fifa/analyse-fifa23?' + fallback.toString());
         data = await response.json();
       }
-      if (!response.ok || !data.succes) throw new Error(data.erreur || 'Historique indisponible.');
+      if (!response.ok || !data.succes) {
+        const details = data.code === 'HISTORIQUE_INSUFFISANT' && Array.isArray(data.equipes)
+          ? ' ' + data.equipes.map(e => e.equipe + ' : ' + e.matchs + '/10 matchs minimum').join(' · ')
+          : '';
+        throw new Error((data.erreur || 'Historique indisponible.') + details);
+      }
       zone.replaceChildren();
       zone.append(
         creerElement('strong', '', data.source || 'Analyse historique indicative'),
