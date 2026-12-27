@@ -277,7 +277,18 @@
       .hero h1 { font-size: 20px; }
       .teams { font-size: 12px; }
     }
-  </style>
+  
+.bottom-nav{display:none}
+@media(max-width:600px){
+  body{padding-bottom:76px}
+  nav:not(.bottom-nav){display:none}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1000;justify-content:space-around;gap:2px;padding:7px 3px calc(7px + env(safe-area-inset-bottom));background:#101a2a;border-top:1px solid #2b3a50;box-shadow:0 -5px 18px rgba(0,0,0,.28)}
+  .bottom-nav button,.bottom-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 2px;border:0;border-radius:9px;background:transparent;color:#9baac0;text-decoration:none;font-size:10px;font-weight:600;white-space:nowrap}
+  .bottom-nav button.active,.bottom-nav a.active{background:#22c55e;color:#07140b}
+  .bottom-nav .nav-icon{font-size:17px;line-height:1}
+  main{padding-bottom:14px}
+}
+</style>
 </head>
 
 <body>
@@ -450,6 +461,16 @@
   </section>
 
 </main>
+
+<nav class="bottom-nav" aria-label="Navigation FIFA">
+  <button class="active" data-page="accueil"><span class="nav-icon">🎮</span>FIFA</button>
+  <button data-page="matchs"><span class="nav-icon">⚽</span>Matchs</button>
+  <button data-page="analyses"><span class="nav-icon">📊</span>Analyses</button>
+  <button data-page="pronostics"><span class="nav-icon">📈</span>Pronostics</button>
+  <button data-page="stats"><span class="nav-icon">🕘</span>Historique</button>
+  <a href="/" ><span class="nav-icon">☰</span>ROSSO</a>
+</nav>
+
 
 <footer>
   FIFA PRONO · Version <span id="version">4.7.0</span>
