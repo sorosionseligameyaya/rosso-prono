@@ -5,7 +5,7 @@
   "main": "serveur.js",
   "scripts": {
     "start": "node serveur.js",
-    "test": "node --check serveur.js && node --check fifa/router.js && node scripts/verifier-fifa-integration.js && node fifa/scripts/verifier-interface.js && node fifa/scripts/verifier-cache.js && node fifa/scripts/verifier-fifa-esport.js && node fifa/scripts/verifier-matchs-decouverts.js && node fifa/scripts/verifier-recherche-equipe.js && node fifa/scripts/verifier-analyse-fifa23.js && node fifa/scripts/verifier-historique-fifa.js && node fifa/scripts/verifier-oddsrelay.js"
+    "test": "node --check serveur.js && node --check fifa/router.js && node scripts/verifier-fifa-integration.js && node fifa/scripts/verifier-interface.js && node fifa/scripts/verifier-cache.js && node fifa/scripts/verifier-fifa-esport.js && node fifa/scripts/verifier-matchs-decouverts.js && node fifa/scripts/verifier-recherche-equipe.js && node fifa/scripts/verifier-analyse-fifa23.js && node fifa/scripts/verifier-historique-fifa.js && node fifa/scripts/verifier-oddsrelay.js && node scripts/verifier-demarrage-integration.js"
   },
   "dependencies": {
     "express": "^4.21.2",
