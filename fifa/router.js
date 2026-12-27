@@ -440,6 +440,9 @@ async function actualiserMatchs(force = false) {
   await restaurationRuntime;
 
   if (process.env.ODDSRELAY_API_KEY) {
+    // Le catalogue gratuit ne confirme ni la présence de 1xBet ni ses cotes.
+    // Les événements découverts restent des candidats à vérifier, jamais des matchs vérifiés.
+    etat.donneesVerifiees = false;
     if (!force && matchs.length > 0 && Date.now() - dernierChargement < CACHE_MS) {
       etat.source = 'OddsRelay / événements FIFA détectés (sans cotes)';
       return matchs;
@@ -449,7 +452,7 @@ async function actualiserMatchs(force = false) {
         const diagnostic = await obtenirDiagnosticOddsRelay();
         matchs = normaliserCandidatsOddsRelay(diagnostic.candidatsFifa || []);
         etat.source = 'OddsRelay / événements FIFA détectés (sans cotes)';
-        etat.donneesVerifiees = matchs.length > 0;
+        etat.donneesVerifiees = false;
         etat.matchsAnalyses = matchs.length;
         etat.totalSource = Number(diagnostic.evenementsScannes) || 0;
         etat.dernierControle = new Date().toISOString();
@@ -459,12 +462,14 @@ async function actualiserMatchs(force = false) {
           etat: diagnostic.etat || 'DIAGNOSTIC_TERMINE',
           appelsPayants: 0,
           coutTotal: 0,
+          candidatsNonVerifies: matchs.length,
+          matchsConfirmes1xBet: 0,
           matchsDecouverts: matchs.length,
           couvertureCotesVerifiee: false,
           regionsInspectees: diagnostic.regionsInspectees || []
         };
         etat.derniereErreur = matchs.length ? null :
-          'Aucun événement FIFA / EA FC confirmé dans le catalogue consulté. Aucun appel payant effectué.';
+          'Aucun candidat FIFA / EA FC détecté dans le catalogue consulté. Aucun appel payant effectué.';
         dernierChargement = Date.now();
         try { await persisterEtatRuntime(); }
         catch (erreurCache) { console.error('Sauvegarde des événements FIFA impossible :', erreurCache.message); }
