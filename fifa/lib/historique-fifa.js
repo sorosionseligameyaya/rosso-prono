@@ -12,6 +12,7 @@ function validerResultat(entree = {}) {
  if(!CATEGORIES.includes(categorie))return{valide:false,erreur:'Catégorie FIFA non reconnue.'};
  if(!Number.isSafeInteger(scoreDomicile)||scoreDomicile<0||scoreDomicile>99||!Number.isSafeInteger(scoreExterieur)||scoreExterieur<0||scoreExterieur>99)return{valide:false,erreur:'Les scores doivent être des nombres entiers compris entre 0 et 99.'};
  if(Number.isNaN(date.getTime()))return{valide:false,erreur:'Date du match invalide.'};
+ if(date.getTime()>Date.now())return{valide:false,erreur:'Un résultat final ne peut pas être enregistré avec une date future.'};
  return{valide:true,resultat:{event_id:eventId,domicile,exterieur,championnat,categorie,format:String(entree.format||'').trim().slice(0,40)||null,score_domicile:scoreDomicile,score_exterieur:scoreExterieur,date:date.toISOString()}};
 }
 function calculerStatistiques(resultats=[]) {
