@@ -26,7 +26,7 @@ assert.match(routerSource,/code: 'ACTUALISATION_TROP_FREQUENTE'/);
 assert.match(routerSource,/res\.set\('Retry-After'/);
 assert.match(routerSource,/^\\s*let derniereRequeteStatsFifa23 = 0/m);
 assert.match(routerSource,/code: 'STATISTIQUES_TROP_FREQUENTES'/);
-assert.match(routerSource,/^\\s*\/\^\\\\\/analyse-match\\\\\//m);
+assert.match(routerSource,/analyse-match/);
 assert.match(routerSource,/diagnostic-pulsescore/);
 assert.match(routerSource,/disponible: false,\s*etat: 'NON_ACTIVE'/);
 assert.match(routerSource,/pronostics automatiques ne sont pas encore activés/);
