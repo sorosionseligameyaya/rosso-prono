@@ -18,3 +18,7 @@ assert.doesNotMatch(page, /fetch\(['"]\/api\/(?!fifa\/)/);
 assert.doesNotMatch(home, /<iframe/i);
 assert.match(home, /\/fifa\.html/);
 console.log('Intégration FIFA : routes isolées, interface même origine et iframe externe supprimée.');
+
+assert.match(router, /r\.categorie === m\.categorie/);
+assert.match(router, /CATEGORIE_NON_IDENTIFIEE/);
+assert.match(router, /statistiquesParCategorieLigue/);
