@@ -23,6 +23,7 @@ const PORT = Number(process.env.PORT) || 10000;
 // réservées à l'administrateur afin d'éviter l'épuisement public des quotas.
 const ROUTES_DIAGNOSTIC_PROTEGEES = [
   /^\/diagnostic-formats$/,
+  /^\/analyse-match\//,
   /^\/diagnostic-oddsrelay-devis$/,
   /^\/diagnostic-oddsrelay$/,
   /^\/diagnostic-pulsescore$/,
@@ -1338,7 +1339,20 @@ router.get('/test-anciens-fifa23', async (req, res) => {
 // HISTORIQUE ET STATISTIQUES FIFA 23
 // =====================================
 
+let derniereRequeteStatsFifa23 = 0;
 router.get('/statistiques-fifa23', async (req, res) => {
+  const maintenantStats = Date.now();
+  const delaiStats = 30000 - (maintenantStats - derniereRequeteStatsFifa23);
+  if (delaiStats > 0) {
+    res.set('Retry-After', String(Math.ceil(delaiStats / 1000)));
+    return res.status(429).json({
+      succes: false,
+      code: 'STATISTIQUES_TROP_FREQUENTES',
+      erreur: 'Les statistiques FIFA 23 viennent d’être demandées. Réessaie dans quelques secondes.',
+      reessayer_dans_secondes: Math.ceil(delaiStats / 1000)
+    });
+  }
+  derniereRequeteStatsFifa23 = maintenantStats;
   let cachePerime = null;
   let stockageCacheDisponible = Boolean(poolNeon);
   let avertissementStockageCache = null;
