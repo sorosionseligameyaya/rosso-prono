@@ -1,4 +1,5 @@
 'use strict';
+const { identifierFifaEsport } = require('./classifier-fifa-esport');
 const diagnostic = require('./diagnostic-fixtureodds');
 async function lireRencontres() {
   const couverture = await diagnostic();
@@ -19,8 +20,13 @@ async function lireRencontres() {
         for (const f of data.fixtures) {
           if (!f.id || !f.home || !f.away || !Number.isFinite(Date.parse(f.startsAt))) continue;
           if (Date.parse(f.startsAt) <= Date.now()) continue;
+          const identification = identifierFifaEsport({ league: ligue.name });
+          const categorie = identification.reconnu
+            ? identification.categorie
+            : (/\\bvolta\\b/i.test(ligue.name) ? 'VOLTA' : null);
           uniques.set(String(f.id), { id: f.id, domicile: f.home, exterieur: f.away,
-            championnat: ligue.name, date: f.startsAt, source: 'FixtureOdds / 1xBet',
+            championnat: ligue.name, categorie, format: identification.format || null,
+            date: f.startsAt, source: 'FixtureOdds / 1xBet',
             statut: 'AVANT_MATCH' });
         }
       } catch (e) { erreurs.push({ ligue: ligue.name, erreur: e.message }); }
