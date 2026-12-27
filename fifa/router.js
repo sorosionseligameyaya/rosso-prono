@@ -911,7 +911,20 @@ router.get('/etat-cache-fifa23', async (req, res) => {
 // ACTUALISATION MANUELLE
 // =====================================
 
+let derniereActualisationManuelle = 0;
 router.get('/actualiser', async (req, res) => {
+  const maintenant = Date.now();
+  const delaiRestant = 30000 - (maintenant - derniereActualisationManuelle);
+  if (delaiRestant > 0) {
+    res.set('Retry-After', String(Math.ceil(delaiRestant / 1000)));
+    return res.status(429).json({
+      succes: false,
+      code: 'ACTUALISATION_TROP_FREQUENTE',
+      erreur: 'Attends quelques secondes avant de relancer la recherche de matchs.',
+      reessayer_dans_secondes: Math.ceil(delaiRestant / 1000)
+    });
+  }
+  derniereActualisationManuelle = maintenant;
   try {
     await actualiserMatchs(true);
 
