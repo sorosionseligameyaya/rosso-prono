@@ -18,9 +18,15 @@ const { extraireChampionnat: extraireChampionnatFifa, extraireEquipes, identifie
 
 const router = express.Router();
 
-const poolNeon = process.env.FIFA_DATABASE_URL
+// La base FIFA peut être dédiée (FIFA_DATABASE_URL) ou partager
+// PostgreSQL avec ROSSO (DATABASE_URL). Les tables FIFA gardent
+// des noms préfixés et restent isolées des tables du football réel.
+const fifaDatabaseUrl =
+  process.env.FIFA_DATABASE_URL || process.env.DATABASE_URL;
+
+const poolNeon = fifaDatabaseUrl
   ? new Pool({
-      connectionString: process.env.FIFA_DATABASE_URL,
+      connectionString: fifaDatabaseUrl,
       ssl: { rejectUnauthorized: false },
       max: 3,
       idleTimeoutMillis: 30000,
