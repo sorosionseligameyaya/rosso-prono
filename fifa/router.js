@@ -77,13 +77,20 @@ router.get('/rencontres-fixtureodds', async (req, res) => {
           'SELECT * FROM fifa_resultats_historiques WHERE championnat = ANY($1::text[]) AND statut = \'TERMINE\' ORDER BY date_match DESC', [noms]
         )).rows : [];
         if (noms.length && !poolNeon) data.analyses_indisponibles = true;
-        const parLigue = new Map();
-        for (const nom of noms) parLigue.set(nom, historiqueFifa.calculerStatistiques(rows.filter(r => r.championnat === nom)));
+        const statistiquesParCategorieLigue = new Map();
         data.rencontres = data.rencontres.map(m => {
-          const stats = parLigue.get(m.championnat) || [];
+          // Une analyse n'est autorisée que si la catégorie est identifiée.
+          // Les résultats d'une autre édition/catégorie ne doivent jamais être mélangés.
+          if (!m.categorie) return { ...m, analyse: null, etat_analyse: 'CATEGORIE_NON_IDENTIFIEE' };
+          const cle = m.categorie + '::' + m.championnat;
+          if (!statistiquesParCategorieLigue.has(cle)) {
+            const resultats = rows.filter(r => r.championnat === m.championnat && r.categorie === m.categorie);
+            statistiquesParCategorieLigue.set(cle, historiqueFifa.calculerStatistiques(resultats));
+          }
+          const stats = statistiquesParCategorieLigue.get(cle);
           const trouver = nom => stats.find(s => historiqueFifa.normaliserNom(s.equipe) === historiqueFifa.normaliserNom(nom));
           const a = trouver(m.domicile), b = trouver(m.exterieur);
-          const analyse = historiqueFifa.construireAnalyse(a,b,{championnat:m.championnat});
+          const analyse = historiqueFifa.construireAnalyse(a,b,{categorie:m.categorie,championnat:m.championnat});
           return { ...m, analyse, etat_analyse: analyse ? 'HISTORIQUE_DISPONIBLE' : 'HISTORIQUE_INSUFFISANT' };
         });
       } catch (e) {
