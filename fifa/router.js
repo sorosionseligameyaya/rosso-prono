@@ -2023,13 +2023,16 @@ router.post('/historique-fifa/resultats', async (req, res) => {
       INSERT INTO fifa_resultats_historiques
         (event_id, domicile, exterieur, championnat, categorie, format, score_domicile, score_exterieur, date_match, statut, source_saisie)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'TERMINE','MANUELLE')
-      ON CONFLICT (event_id) DO UPDATE SET
-        domicile=EXCLUDED.domicile, exterieur=EXCLUDED.exterieur,
-        championnat=EXCLUDED.championnat, categorie=EXCLUDED.categorie,
-        format=EXCLUDED.format, score_domicile=EXCLUDED.score_domicile,
-        score_exterieur=EXCLUDED.score_exterieur, date_match=EXCLUDED.date_match, modifie_le=NOW()
+      ON CONFLICT (event_id) DO NOTHING
       RETURNING event_id, domicile, exterieur, score_domicile, score_exterieur, date_match
     `, [r.event_id,r.domicile,r.exterieur,r.championnat,r.categorie,r.format,r.score_domicile,r.score_exterieur,r.date]);
+    if (!saved.rows.length) {
+      return res.status(409).json({
+        succes: false,
+        code: 'RESULTAT_DEJA_ENREGISTRE',
+        erreur: 'Cet identifiant de match existe déjà. Le résultat enregistré n’a pas été modifié.'
+      });
+    }
     res.status(201).json({ succes: true, resultat: saved.rows[0], source: 'SAISIE_MANUELLE',
       message: 'Résultat enregistré. Il sera utilisé dans les statistiques avec son statut de saisie manuelle.' });
   } catch (error) { res.status(503).json({ succes: false, erreur: error.message }); }
