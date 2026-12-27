@@ -28,3 +28,11 @@ if (erreurs > 0) {
 } else {
   process.stdout.write('Vérification syntaxique de l’interface terminée.\n');
 }
+
+
+if (html.includes('href="/api/fifa/diagnostic-oddsrelay-devis"')) {
+  throw new Error('Le diagnostic fournisseur protégé ne doit pas rester exposé comme lien public.');
+}
+if (!html.includes('id="fifa-admin-token"') || !html.includes("'Authorization': 'Bearer '")) {
+  throw new Error('Le formulaire administrateur doit transmettre le jeton sans l’exposer dans une URL.');
+}
