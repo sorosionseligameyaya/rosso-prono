@@ -84,7 +84,7 @@ router.get('/rencontres-fixtureodds', async (req, res) => {
           if (!m.categorie) return { ...m, analyse: null, etat_analyse: 'CATEGORIE_NON_IDENTIFIEE' };
           const cle = m.categorie + '::' + m.championnat;
           if (!statistiquesParCategorieLigue.has(cle)) {
-            const resultats = rows.filter(r => r.championnat === m.championnat && r.categorie === m.categorie);
+            const resultats = historiqueFifa.filtrerResultatsContexte(rows, m.categorie, m.championnat);
             statistiquesParCategorieLigue.set(cle, historiqueFifa.calculerStatistiques(resultats));
           }
           const stats = statistiquesParCategorieLigue.get(cle);
