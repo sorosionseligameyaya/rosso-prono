@@ -2044,7 +2044,13 @@ router.get('/analyse-historique-fifa', async (req, res) => {
       erreur: 'Pas encore assez de résultats enregistrés pour ces deux équipes dans cette catégorie/compétition.',
       equipes_disponibles: stats.map(e => ({ equipe: e.equipe, matchs: e.matchs }))
     });
-    res.json(historiqueFifa.construireAnalyse(a, b, { categorie: categorie || null, championnat: championnat || null, resultats_utilises: q.rows.length }));
+    const analyse = historiqueFifa.construireAnalyse(a, b, { categorie: categorie || null, championnat: championnat || null, resultats_utilises: q.rows.length });
+    if (!analyse) return res.status(422).json({
+      succes: false, code: 'HISTORIQUE_INSUFFISANT',
+      erreur: 'Analyse indisponible : au moins 10 matchs enregistrés par équipe sont nécessaires.',
+      equipes: [{ equipe: a.equipe, matchs: a.matchs }, { equipe: b.equipe, matchs: b.matchs }]
+    });
+    res.json(analyse);
   } catch (error) { res.status(503).json({ succes: false, erreur: error.message }); }
 });
 
