@@ -59,7 +59,8 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 
 <nav>
   <button class="active" onclick="ouvrirPage('accueil',this)">Accueil</button>
-  <button onclick="ouvrirPage('matchs',this)">Matchs</button>
+  <button onclick="ouvrirPage('matchs',this)">Football</button>
+  <button onclick="ouvrirPage('fifa',this)">FIFA / EA FC</button>
   <button onclick="ouvrirPage('analyse',this)">Analyse</button>
   <button onclick="ouvrirPage('pronostics',this)">Pronostics</button>
   <button onclick="ouvrirPage('coupons',this)">Coupons</button>
@@ -70,7 +71,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <main>
 <section id="accueil" class="page active">
   <h2>Bienvenue sur ROSSO PRONO</h2>
-  <p class="muted">Analyse football et estimations statistiques.</p>
+  <p class="muted">Football réel et FIFA / EA FC dans un seul espace.</p>
   <div class="card">
     <h3>Tableau de bord</h3>
     <div class="grid">
@@ -91,6 +92,21 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
   <p class="muted">Rencontres disponibles pour les prochains jours.</p>
   <button onclick="chargerMatchs()">Actualiser les matchs</button>
   <div id="liste-matchs"><p class="empty">Chargement des matchs...</p></div>
+</section>
+
+<section id="fifa" class="page">
+  <h2>🎮 FIFA / EA SPORTS FC</h2>
+  <p class="muted">Espace virtuel intégré à ROSSO PRONO. Les matchs, analyses et historiques FIFA restent séparés du football réel.</p>
+  <div class="card" style="padding:0;overflow:hidden">
+    <iframe
+      src="https://fifa-prono.onrender.com"
+      title="FIFA PRONO — espace FIFA et EA SPORTS FC"
+      loading="lazy"
+      referrerpolicy="strict-origin-when-cross-origin"
+      style="display:block;width:100%;height:calc(100vh - 180px);min-height:1050px;border:0;background:#0b1220"
+    ></iframe>
+  </div>
+  <p class="muted">Si l'espace FIFA ne s'affiche pas, ouvre directement <a href="https://fifa-prono.onrender.com" target="_blank" rel="noopener" style="color:#e32636">FIFA PRONO</a>.</p>
 </section>
 
 <section id="analyse" class="page">
@@ -182,7 +198,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </section>
 </main>
 
-<footer>ROSSO PRONO V3 — La précision avant le hasard.</footer>
+<footer>ROSSO PRONO — Football réel & FIFA / EA FC.</footer>
 <script>
 let matchsApplication = [];
 let pronosticsApplication = [];
