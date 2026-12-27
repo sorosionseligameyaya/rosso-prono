@@ -17,6 +17,10 @@ assert.match(routerSource,/erreur: 'Analyse indisponible : au moins 10 matchs hi
 assert.match(routerSource,/ON CONFLICT \(event_id\) DO NOTHING/);
 assert.match(routerSource,/code: 'RESULTAT_DEJA_ENREGISTRE'/);
 assert.match(routerSource,/return res\.status\(409\)/);
+assert.match(routerSource,/ROUTES_DIAGNOSTIC_PROTEGEES/);
+assert.match(routerSource,/router\.use\(\(req, res, next\) => \{/);
+assert.match(routerSource,/const auth = verifierJetonResultats\(req\)/);
+assert.match(routerSource,/^\s*\/\^\\\\\/diagnostic-pulsescore\$\//m);
 assert.match(routerSource,/disponible: false,\s*etat: 'NON_ACTIVE'/);
 assert.match(routerSource,/pronostics automatiques ne sont pas encore activés/);
 assert.match(routerSource,/suivi des pronostics \(gagnés\/perdus\/en attente\) n’est pas encore activé/);
