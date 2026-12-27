@@ -18,9 +18,9 @@ const { extraireChampionnat: extraireChampionnatFifa, extraireEquipes, identifie
 
 const router = express.Router();
 
-const poolNeon = (process.env.FIFA_DATABASE_URL || process.env.DATABASE_URL)
+const poolNeon = process.env.FIFA_DATABASE_URL
   ? new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: process.env.FIFA_DATABASE_URL,
       ssl: { rejectUnauthorized: false },
       max: 3,
       idleTimeoutMillis: 30000,
