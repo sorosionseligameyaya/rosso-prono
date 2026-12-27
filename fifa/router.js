@@ -928,11 +928,12 @@ router.get('/actualiser', async (req, res) => {
 router.get('/pronostics', (req, res) => {
   res.json({
     succes: true,
+    disponible: false,
+    etat: 'NON_ACTIVE',
     version: etat.version,
     total: 0,
     pronostics: [],
-    message:
-      'En attente de résultats historiques vérifiés.'
+    message: 'Les pronostics automatiques ne sont pas encore activés : aucune base de résultats FIFA suffisamment vérifiée ne permet de les produire sans inventer de données.'
   });
 });
 
@@ -943,11 +944,12 @@ router.get('/pronostics', (req, res) => {
 router.get('/analyses', (req, res) => {
   res.json({
     succes: true,
+    disponible: false,
+    etat: 'NON_ACTIVE',
     version: etat.version,
     total: 0,
     analyses: [],
-    message:
-      'Analyses en attente de données historiques vérifiées.'
+    message: 'Aucune liste d’analyses enregistrées pour le moment. Les analyses ponctuelles restent accessibles depuis les fonctions d’analyse historique.'
   });
 });
 
@@ -958,13 +960,14 @@ router.get('/analyses', (req, res) => {
 router.get('/historique', (req, res) => {
   res.json({
     succes: true,
+    disponible: false,
+    etat: 'NON_ACTIVE',
     total: 0,
     gagnes: 0,
     perdus: 0,
     en_attente: 0,
     historique: [],
-    message:
-      'Aucun pronostic vérifié enregistré.'
+    message: 'Le suivi des pronostics (gagnés/perdus/en attente) n’est pas encore activé : aucun pronostic vérifié n’est enregistré.'
   });
 });
 
