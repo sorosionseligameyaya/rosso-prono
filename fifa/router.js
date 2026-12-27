@@ -1339,20 +1339,10 @@ router.get('/test-anciens-fifa23', async (req, res) => {
 // HISTORIQUE ET STATISTIQUES FIFA 23
 // =====================================
 
-let derniereRequeteStatsFifa23 = 0;
+// Cette route est aussi appelée par /analyse-fifa23 en interne.
+// Le cache et le verrou de chargement partagé évitent les appels fournisseurs
+// redondants sans bloquer les analyses successives avec un 429 artificiel.
 router.get('/statistiques-fifa23', async (req, res) => {
-  const maintenantStats = Date.now();
-  const delaiStats = 30000 - (maintenantStats - derniereRequeteStatsFifa23);
-  if (delaiStats > 0) {
-    res.set('Retry-After', String(Math.ceil(delaiStats / 1000)));
-    return res.status(429).json({
-      succes: false,
-      code: 'STATISTIQUES_TROP_FREQUENTES',
-      erreur: 'Les statistiques FIFA 23 viennent d’être demandées. Réessaie dans quelques secondes.',
-      reessayer_dans_secondes: Math.ceil(delaiStats / 1000)
-    });
-  }
-  derniereRequeteStatsFifa23 = maintenantStats;
   let cachePerime = null;
   let stockageCacheDisponible = Boolean(poolNeon);
   let avertissementStockageCache = null;
