@@ -1754,6 +1754,20 @@ router.get('/analyse-fifa23', async (req, res) => {
       });
     }
 
+    // Cette route historique de compatibilité doit respecter le même seuil
+    // que l'analyse depuis l'archive Neon : 10 matchs par équipe au minimum.
+    if (!Number.isSafeInteger(a.matchs) || !Number.isSafeInteger(b.matchs) || a.matchs < 10 || b.matchs < 10) {
+      return res.status(422).json({
+        succes: false,
+        code: 'HISTORIQUE_INSUFFISANT',
+        erreur: 'Analyse indisponible : au moins 10 matchs historiques par équipe sont nécessaires.',
+        equipes: [
+          { equipe: a.equipe, matchs: a.matchs },
+          { equipe: b.equipe, matchs: b.matchs }
+        ]
+      });
+    }
+
     const moyenne = (x, y) =>
       Number(((x + y) / 2).toFixed(1));
 
