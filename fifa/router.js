@@ -668,7 +668,7 @@ router.get('/diagnostic', async (req, res) => {
   const diagnostic = evaluerDiagnostic({
     sourceConfiguree: Boolean(process.env.ODDSRELAY_API_KEY || process.env.PULSESCORE_API_KEY),
     sourceBloquee: etat.quotaMensuelEpuise && !process.env.ODDSRELAY_API_KEY,
-    baseConfiguree: Boolean(process.env.DATABASE_URL),
+    baseConfiguree: Boolean(process.env.FIFA_DATABASE_URL),
     donneesVerifiees: etat.donneesVerifiees,
     totalMatchs: matchs.length
   });
