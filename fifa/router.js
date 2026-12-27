@@ -19,6 +19,30 @@ const { extraireChampionnat: extraireChampionnatFifa, extraireEquipes, identifie
 const router = express.Router();
 const PORT = Number(process.env.PORT) || 10000;
 
+// Les routes de diagnostic qui interrogent des fournisseurs externes sont
+// réservées à l'administrateur afin d'éviter l'épuisement public des quotas.
+const ROUTES_DIAGNOSTIC_PROTEGEES = [
+  /^\/diagnostic-formats$/,
+  /^\/diagnostic-oddsrelay-devis$/,
+  /^\/diagnostic-oddsrelay$/,
+  /^\/diagnostic-pulsescore$/,
+  /^\/diagnostic-evenement\//,
+  /^\/diagnostic-resultats$/,
+  /^\/diagnostic-fifa23$/,
+  /^\/diagnostic-ligues-resultats$/,
+  /^\/recherche-ligues-fifa$/,
+  /^\/diagnostic-fifa23-final$/,
+  /^\/test-resultat-final-fifa23$/,
+  /^\/test-statut-fifa23$/,
+  /^\/test-anciens-fifa23$/
+];
+router.use((req, res, next) => {
+  if (!ROUTES_DIAGNOSTIC_PROTEGEES.some(route => route.test(req.path))) return next();
+  const auth = verifierJetonResultats(req);
+  if (!auth.ok) return res.status(auth.statut).json({ succes: false, erreur: auth.erreur });
+  return next();
+});
+
 // La base FIFA peut être dédiée (FIFA_DATABASE_URL) ou partager
 // PostgreSQL avec ROSSO (DATABASE_URL). Les tables FIFA gardent
 // des noms préfixés et restent isolées des tables du football réel.
