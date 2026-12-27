@@ -11,6 +11,8 @@ const routerSource=fs.readFileSync(require.resolve('../router.js'),'utf8');
 assert.match(routerSource,/if \(!analyse\) return res\.status\(422\)/);
 assert.match(routerSource,/code: 'HISTORIQUE_INSUFFISANT'/);
 assert.match(routerSource,/127\.0\.0\.1:' \+ PORT \+ '\/api\/fifa\/statistiques-fifa23/);
+assert.match(routerSource,/a\.matchs < 10 \|\| b\.matchs < 10/);
+assert.match(routerSource,/erreur: 'Analyse indisponible : au moins 10 matchs historiques par équipe sont nécessaires\.'/);
 assert.equal(h.validerResultat({...v.resultat,score_domicile:null}).valide,false);
 const analyse=h.construireAnalyse({...a,matchs:10},{...b,matchs:10});assert.equal(analyse.succes,true);assert.equal(analyse.source,'Neon PostgreSQL / résultats enregistrés');assert.ok(analyse.avertissement.includes('ne garantissent'));assert.equal(h.normaliserNom(' Équipe  A '),'equipe a');
 const html=fs.readFileSync(require.resolve('../../public/fifa.html'),'utf8');
