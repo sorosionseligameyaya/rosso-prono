@@ -49,6 +49,17 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
  .stat{padding:10px}
  .stat strong{font-size:20px}
 }
+
+.bottom-nav{display:none}
+@media(max-width:600px){
+  body{padding-bottom:76px}
+  nav:not(.bottom-nav){display:none}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1000;justify-content:space-around;gap:2px;padding:7px 3px calc(7px + env(safe-area-inset-bottom));background:#151515;border-top:1px solid #383838;box-shadow:0 -5px 18px rgba(0,0,0,.28)}
+  .bottom-nav button,.bottom-nav a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 2px;border:0;border-radius:9px;background:transparent;color:#bbb;text-decoration:none;font-size:10px;font-weight:600;white-space:nowrap}
+  .bottom-nav button.active,.bottom-nav a.active{background:#e32636;color:#fff}
+  .bottom-nav .nav-icon{font-size:17px;line-height:1}
+  main{padding-bottom:14px}
+}
 </style>
 </head>
 <body>
@@ -59,7 +70,8 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 
 <nav>
   <button class="active" onclick="ouvrirPage('accueil',this)">Accueil</button>
-  <button onclick="ouvrirPage('matchs',this)">Matchs</button>
+  <button onclick="ouvrirPage('matchs',this)">Football</button>
+  <button onclick="window.location.href='/fifa.html'">FIFA / EA FC</button>
   <button onclick="ouvrirPage('analyse',this)">Analyse</button>
   <button onclick="ouvrirPage('pronostics',this)">Pronostics</button>
   <button onclick="ouvrirPage('coupons',this)">Coupons</button>
@@ -70,7 +82,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 <main>
 <section id="accueil" class="page active">
   <h2>Bienvenue sur ROSSO PRONO</h2>
-  <p class="muted">Analyse football et estimations statistiques.</p>
+  <p class="muted">Football réel et FIFA / EA FC dans un seul espace.</p>
   <div class="card">
     <h3>Tableau de bord</h3>
     <div class="grid">
@@ -91,6 +103,16 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
   <p class="muted">Rencontres disponibles pour les prochains jours.</p>
   <button onclick="chargerMatchs()">Actualiser les matchs</button>
   <div id="liste-matchs"><p class="empty">Chargement des matchs...</p></div>
+</section>
+
+<section id="fifa" class="page">
+  <h2>🎮 FIFA / EA SPORTS FC</h2>
+  <p class="muted">Espace FIFA intégré au même site ROSSO PRONO. Les données FIFA restent séparées du football réel.</p>
+  <div class="card">
+    <h3>FIFA 23 · FC 24 · FC 25 · FC 26 · VOLTA</h3>
+    <p class="muted">Rencontres virtuelles, analyses, pronostics, historiques et statistiques FIFA.</p>
+    <button onclick="window.location.href='/fifa.html'">Ouvrir l’espace FIFA</button>
+  </div>
 </section>
 
 <section id="analyse" class="page">
@@ -182,7 +204,17 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </section>
 </main>
 
-<footer>ROSSO PRONO V3 — La précision avant le hasard.</footer>
+<nav class="bottom-nav" aria-label="Navigation principale">
+  <button onclick="window.location.href='/fifa.html'"><span class="nav-icon">🎮</span>FIFA</button>
+  <button class="active" onclick="ouvrirPage('matchs',this)"><span class="nav-icon">⚽</span>Football</button>
+  <button onclick="ouvrirPage('pronostics',this)"><span class="nav-icon">📈</span>Pronostics</button>
+  <button onclick="ouvrirPage('coupons',this)"><span class="nav-icon">🎟️</span>Coupon</button>
+  <button onclick="ouvrirPage('stats',this)"><span class="nav-icon">🕘</span>Historique</button>
+  <button onclick="ouvrirPage('profil',this)"><span class="nav-icon">☰</span>Menu</button>
+</nav>
+
+
+<footer>ROSSO PRONO — Football réel & FIFA / EA FC.</footer>
 <script>
 let matchsApplication = [];
 let pronosticsApplication = [];
@@ -193,6 +225,12 @@ function ouvrirPage(id, bouton) {
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if (bouton) bouton.classList.add('active');
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.remove('active'));
+  if (id === 'matchs') document.querySelector('.bottom-nav button:nth-child(2)')?.classList.add('active');
+  if (id === 'pronostics') document.querySelector('.bottom-nav button:nth-child(3)')?.classList.add('active');
+  if (id === 'coupons') document.querySelector('.bottom-nav button:nth-child(4)')?.classList.add('active');
+  if (id === 'stats') document.querySelector('.bottom-nav button:nth-child(5)')?.classList.add('active');
+  if (id === 'profil') document.querySelector('.bottom-nav button:nth-child(6)')?.classList.add('active');
 
   if (id === 'stats') {
   chargerHistorique();
@@ -284,7 +322,7 @@ function selectionnerMatch(index) {
   document.getElementById('nom-d').value = m.domicile || '';
   document.getElementById('nom-e').value = m.exterieur || '';
 
-  ouvrirPage('analyse', document.querySelectorAll('nav button')[2]);
+  ouvrirPage('analyse', document.querySelector('nav button[onclick*="ouvrirPage(\'analyse\'"]'));
   lancerAnalyse();
 }
 
