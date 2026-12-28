@@ -36,3 +36,15 @@ if (html.includes('href="/api/fifa/diagnostic-oddsrelay-devis"')) {
 if (!html.includes('id="fifa-admin-token"') || !html.includes("'Authorization': 'Bearer '")) {
   throw new Error('Le formulaire administrateur doit transmettre le jeton sans l’exposer dans une URL.');
 }
+
+if (!html.includes("fetch('/api/fifa/rencontres-fixtureodds')") ||
+    !html.includes('const matchsFixture =') ||
+    !html.includes('const contextesVus = new Set()')) {
+  throw new Error('Les rencontres FixtureOdds doivent rejoindre la liste FIFA principale avec dédoublonnage.');
+}
+if (html.includes('id="fixture-public"')) {
+  throw new Error('Une deuxième liste FixtureOdds séparée ne doit pas subsister dans la page.');
+}
+if (!html.includes('await chargerStatut();\n  await chargerDonnees();')) {
+  throw new Error('Le résumé combiné des sources doit rester visible après le chargement initial.');
+}
