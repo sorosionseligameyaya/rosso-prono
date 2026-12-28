@@ -37,6 +37,45 @@ if (!html.includes('id="fifa-admin-token"') || !html.includes("'Authorization': 
   throw new Error('Le formulaire administrateur doit transmettre le jeton sans l’exposer dans une URL.');
 }
 
+
+const debutFusion = html.indexOf('  function fusionnerRencontresFifa(');
+const finFusion = html.indexOf('\n\n  async function chargerDonnees', debutFusion);
+if (debutFusion < 0 || finFusion < 0) {
+  throw new Error('Fonction de fusion des rencontres introuvable.');
+}
+const sourceFusion = html.slice(debutFusion, finFusion);
+const exemplesPrincipaux = [{
+  id: 'pulse-1', domicile: 'Team A', exterieur: 'Team B',
+  categorie: 'FC 26', championnat: 'FC 26 Rush',
+  date: '2026-12-28T10:00:00.000Z', source: 'PulseScore'
+}];
+const exemplesFixture = [
+  {
+    id: 'fixture-duplicate', domicile: 'Team A', exterieur: 'Team B',
+    categorie: 'FC 26', championnat: 'FC 26 Rush',
+    date: '2026-12-28T10:00:00.000Z', source: 'FixtureOdds / 1xBet'
+  },
+  {
+    id: 'fixture-2', domicile: 'Team C', exterieur: 'Team D',
+    categorie: 'VOLTA', championnat: 'Champions Volta League',
+    date: '2026-12-28T11:00:00.000Z', source: 'FixtureOdds / 1xBet'
+  },
+  { id: 'fixture-invalide', domicile: 'Team E', exterieur: '' }
+];
+const contexteFusion = {};
+vm.runInNewContext(
+  sourceFusion + '\nresultatFusion = fusionnerRencontresFifa(' +
+  JSON.stringify(exemplesPrincipaux) + ',' + JSON.stringify(exemplesFixture) + ');',
+  contexteFusion
+);
+const rencontresFusionnees = JSON.parse(JSON.stringify(contexteFusion.resultatFusion));
+if (rencontresFusionnees.length !== 2 ||
+    rencontresFusionnees[0].id !== 'pulse-1' ||
+    rencontresFusionnees[1].id !== 'fixture-2' ||
+    rencontresFusionnees[1].categorie !== 'VOLTA') {
+  throw new Error('La fusion doit conserver les rencontres distinctes et écarter les doublons/entrées invalides.');
+}
+
 if (!html.includes("fetch('/api/fifa/rencontres-fixtureodds')") ||
     !html.includes('const matchsFixture =') ||
     !html.includes('const contextesVus = new Set()')) {
