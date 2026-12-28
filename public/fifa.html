@@ -695,6 +695,28 @@
   }
 
   // CHARGEMENT DES DONNEES
+  function fusionnerRencontresFifa(matchsPrincipaux = [], matchsFixture = []) {
+    const idsVus = new Set();
+    const contextesVus = new Set();
+    const fusion = [];
+    for (const match of [...matchsPrincipaux, ...matchsFixture]) {
+      if (!match || !match.domicile || !match.exterieur) continue;
+      const id = String(match.id || '').trim();
+      const contexte = [
+        match.categorie || '',
+        match.championnat || '',
+        match.domicile || '',
+        match.exterieur || '',
+        String(match.date || '').slice(0, 16)
+      ].join('|').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      if ((id && idsVus.has(id)) || contextesVus.has(contexte)) continue;
+      if (id) idsVus.add(id);
+      contextesVus.add(contexte);
+      fusion.push(match);
+    }
+    return fusion;
+  }
+
   async function chargerDonnees(force = false) {
     const bouton = document.getElementById('bouton-actualiser');
     const zone = document.getElementById('liste-matchs');
@@ -720,26 +742,7 @@
         throw new Error('Les deux sources de rencontres sont momentanément indisponibles.');
       }
 
-      // Réunit les événements dans une seule liste. Les doublons sont écartés
-      // par identifiant puis par contexte (catégorie, ligue, équipes et horaire).
-      const idsVus = new Set();
-      const contextesVus = new Set();
-      tousLesMatchs = [];
-      for (const match of [...matchsPrincipaux, ...matchsFixture]) {
-        if (!match || !match.domicile || !match.exterieur) continue;
-        const id = String(match.id || '').trim();
-        const contexte = [
-          match.categorie || '',
-          match.championnat || '',
-          match.domicile || '',
-          match.exterieur || '',
-          String(match.date || '').slice(0, 16)
-        ].join('|').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        if ((id && idsVus.has(id)) || contextesVus.has(contexte)) continue;
-        if (id) idsVus.add(id);
-        contextesVus.add(contexte);
-        tousLesMatchs.push(match);
-      }
+      tousLesMatchs = fusionnerRencontresFifa(matchsPrincipaux, matchsFixture);
 
       document.getElementById('total-matchs').textContent = tousLesMatchs.length;
       afficherCategories();
