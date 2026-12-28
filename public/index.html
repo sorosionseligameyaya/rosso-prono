@@ -585,6 +585,9 @@ async function chargerHistorique() {
     const data = await api('/api/historique');
     const b = data.bilan || {};
 
+    // Le tableau de bord et les statistiques utilisent le même bilan PostgreSQL.
+    document.getElementById('total-pronos').textContent = b.total ?? 0;
+
     document.getElementById('stat-total').textContent = b.total ?? 0;
     document.getElementById('stat-gagnes').textContent = b.gagnes ?? 0;
     document.getElementById('stat-perdus').textContent = b.perdus ?? 0;
