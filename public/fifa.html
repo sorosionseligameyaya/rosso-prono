@@ -696,63 +696,80 @@
 
   // CHARGEMENT DES DONNEES
   async function chargerDonnees(force = false) {
-
-    const bouton = document.getElementById(
-      'bouton-actualiser'
-    );
-
+    const bouton = document.getElementById('bouton-actualiser');
     const zone = document.getElementById('liste-matchs');
-
+    const etatSource = document.getElementById('etat-source');
     bouton.disabled = true;
     bouton.textContent = 'Actualisation...';
-
-    zone.textContent = 'Récupération des matchs...';
+    zone.textContent = 'Récupération des rencontres FIFA...';
 
     try {
+      const url = force ? '/api/fifa/actualiser' : '/api/fifa/matchs';
+      const resultats = await Promise.allSettled([
+        fetch(url).then(async response => ({ response, data: await response.json() })),
+        fetch('/api/fifa/rencontres-fixtureodds').then(async response => ({ response, data: await response.json() }))
+      ]);
+      const principal = resultats[0].status === 'fulfilled' ? resultats[0].value : null;
+      const fixture = resultats[1].status === 'fulfilled' ? resultats[1].value : null;
+      const matchsPrincipaux = principal && Array.isArray(principal.data.matchs)
+        ? principal.data.matchs : [];
+      const matchsFixture = fixture && fixture.response.ok && Array.isArray(fixture.data.rencontres)
+        ? fixture.data.rencontres : [];
 
-      const url = force
-        ? '/api/fifa/actualiser'
-        : '/api/fifa/matchs';
-
-      const response = await fetch(url);
-
-      const data = await response.json();
-
-      if (!response.ok || !data.succes) {
-        throw new Error(data.erreur || 'Erreur de récupération');
+      if (!principal && !fixture) {
+        throw new Error('Les deux sources de rencontres sont momentanément indisponibles.');
       }
 
-      tousLesMatchs = Array.isArray(data.matchs)
-        ? data.matchs
-        : [];
+      // Réunit les événements dans une seule liste. Les doublons sont écartés
+      // par identifiant puis par contexte (catégorie, ligue, équipes et horaire).
+      const idsVus = new Set();
+      const contextesVus = new Set();
+      tousLesMatchs = [];
+      for (const match of [...matchsPrincipaux, ...matchsFixture]) {
+        if (!match || !match.domicile || !match.exterieur) continue;
+        const id = String(match.id || '').trim();
+        const contexte = [
+          match.categorie || '',
+          match.championnat || '',
+          match.domicile || '',
+          match.exterieur || '',
+          String(match.date || '').slice(0, 16)
+        ].join('|').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        if ((id && idsVus.has(id)) || contextesVus.has(contexte)) continue;
+        if (id) idsVus.add(id);
+        contextesVus.add(contexte);
+        tousLesMatchs.push(match);
+      }
 
-      document.getElementById('total-matchs').textContent =
-        data.total_virtuels ?? data.total ?? tousLesMatchs.length;
-
+      document.getElementById('total-matchs').textContent = tousLesMatchs.length;
       afficherCategories();
       afficherMatchs();
 
-      document.getElementById('etat-source').textContent = String(data.source || '').startsWith('OddsRelay')
-        ? (tousLesMatchs.length
-          ? 'Source : OddsRelay · ' + tousLesMatchs.length + ' événements FIFA détectés gratuitement. Cotes 1xBet non vérifiées.'
-          : 'Aucun événement FIFA / EA FC détecté pour le moment. Aucun crédit OddsRelay dépensé.')
-        : (data.cache_secours
-          ? 'MODE SECOURS : cache Neon récent · ' + tousLesMatchs.length + ' matchs. Quota PulseScore épuisé.'
-          : 'Source : PulseScore | ' + tousLesMatchs.length + ' matchs virtuels récupérés.');
+      const messages = [];
+      if (principal && principal.response.ok && principal.data.succes) {
+        messages.push((principal.data.source || 'Source principale') + ' : ' + matchsPrincipaux.length + ' événement(s)');
+      } else {
+        messages.push('Source principale indisponible' +
+          (principal && principal.data.erreur ? ' (' + principal.data.erreur + ')' : ''));
+      }
+      if (fixture && fixture.response.ok) {
+        messages.push('FixtureOdds / couverture 1xBet : ' + matchsFixture.length + ' rencontre(s), cotes non vérifiées');
+      } else {
+        messages.push('FixtureOdds indisponible');
+      }
+      messages.push('Total affiché : ' + tousLesMatchs.length);
+      etatSource.textContent = messages.join(' · ');
 
+      if (!tousLesMatchs.length) {
+        zone.insertAdjacentElement('afterend', creerElement('p', 'muted',
+          'Aucune rencontre confirmée par les sources consultées. Les événements non vérifiés ne sont pas ajoutés.'));
+      }
     } catch (error) {
-
-      zone.textContent =
-        'Erreur : ' + error.message;
-
-      document.getElementById('etat-source').textContent =
-        'Connexion aux données momentanément indisponible.';
-
+      zone.textContent = 'Erreur : ' + error.message;
+      etatSource.textContent = 'Données momentanément indisponibles. Aucun match fictif n’a été ajouté.';
     } finally {
-
       bouton.disabled = false;
       bouton.textContent = 'Actualiser';
-
     }
   }
 
@@ -1149,10 +1166,10 @@
 // INITIALISATION
 async function initialiser() {
 
-  // Charger les matchs d'abord, puis lire le statut mis à jour
-  // pour afficher le vrai message PulseScore (notamment HTTP 429).
-  await chargerDonnees();
+  // Le statut technique est chargé avant les deux sources de rencontres ;
+  // le résumé combiné de chargerDonnees reste ainsi visible.
   await chargerStatut();
+  await chargerDonnees();
   await chargerPronostics();
 
 }
@@ -1161,38 +1178,5 @@ initialiser();
 
 </script>
 
-<section id="fixture-public" style="padding:16px;margin:12px;border:1px solid #64748b;border-radius:12px">
-<h2>Rencontres FIFA — couverture publique</h2>
-<p>Source indépendante FixtureOdds / 1xBet. Avant-match uniquement.</p>
-<button id="actualiser-fixture-public" type="button">Actualiser</button>
-<div id="liste-fixture-public" aria-live="polite">Chargement…</div>
-</section>
-<script>
-(async function () {
-  const zone = document.getElementById('liste-fixture-public');
-  async function charger() {
-    zone.textContent = 'Chargement…';
-    try {
-      const r = await fetch('/api/fifa/rencontres-fixtureodds');
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.erreur || 'Source indisponible');
-      zone.replaceChildren();
-      if (!d.rencontres.length) zone.textContent = 'Aucune rencontre FIFA disponible dans la couverture consultée.';
-      for (const m of d.rencontres) {
-        const p = document.createElement('p');
-        p.textContent = m.domicile + ' – ' + m.exterieur + ' · ' + m.championnat + ' · ' + new Date(m.date).toLocaleString('fr-FR');
-        zone.appendChild(p);
-      }
-      if (d.erreurs.length || d.liguesNonParcourues) {
-        const p = document.createElement('p');
-        p.textContent = 'Couverture partielle : ' + d.erreurs.length + ' erreur(s), ' + d.liguesNonParcourues + ' ligue(s) non parcourue(s).';
-        zone.appendChild(p);
-      }
-    } catch (e) { zone.textContent = 'Erreur : ' + e.message; }
-  }
-  document.getElementById('actualiser-fixture-public').addEventListener('click', charger);
-  await charger();
-})();
-</script>
 </body>
 </html>
